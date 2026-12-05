@@ -651,6 +651,8 @@ function renderDashboard() {
 
 // STUDENT MANAGEMENT
 
+let editingStudentId = null;
+
 function renderStudents() {
   if (!isTrainer()) return;
 
@@ -664,12 +666,43 @@ function renderStudents() {
       <td>${money(student.totalFees)}</td>
       <td>${money(student.paidFees)}</td>
       <td>
+        <button class="present" data-edit="${escapeHTML(student.id)}">
+          Update
+        </button>
         <button class="absent" data-delete="${escapeHTML(student.id)}">
           Delete
         </button>
       </td>
     </tr>
   `).join("");
+
+  document.querySelectorAll("[data-edit]").forEach(button => {
+    button.addEventListener("click", function() {
+      const id = this.dataset.edit;
+
+      const student = data.users.find(
+        user => String(user.id) === String(id) &&
+        user.role === "student"
+      );
+
+      if (!student) return;
+
+      editingStudentId = student.id;
+
+      $("studentForm").reset();
+
+      $("studentForm").elements.name.value = student.name || "";
+      $("studentForm").elements.username.value = student.username || "";
+      $("studentForm").elements.phone.value = student.phone || "";
+      $("studentForm").elements.totalFees.value = student.totalFees || 0;
+      $("studentForm").elements.paidFees.value = student.paidFees || 0;
+
+      $("studentDialogTitle").textContent = "Update Student";
+      $("studentSubmitBtn").textContent = "Update Student";
+
+      $("studentDialog").showModal();
+    });
+  });
 
   document.querySelectorAll("[data-delete]").forEach(button => {
     button.addEventListener("click", async function() {
@@ -688,7 +721,6 @@ function renderStudents() {
         await loadBackendData();
         renderAll();
         showToast("Student deleted successfully.");
-
       } catch (error) {
         alert(error.message || "Unable to delete student.");
         console.error("Delete Student Error:", error);
@@ -697,12 +729,18 @@ function renderStudents() {
   });
 }
 
-// ADD STUDENT
+// ADD / UPDATE STUDENT
 
 $("addStudentBtn").addEventListener("click", function() {
-  if (isTrainer()) {
-    $("studentDialog").showModal();
-  }
+  if (!isTrainer()) return;
+
+  editingStudentId = null;
+  $("studentForm").reset();
+
+  $("studentDialogTitle").textContent = "Add New Student";
+  $("studentSubmitBtn").textContent = "Save Student";
+
+  $("studentDialog").showModal();
 });
 
 $("studentForm").addEventListener("submit", async function(event) {
@@ -715,45 +753,66 @@ $("studentForm").addEventListener("submit", async function(event) {
   const username = String(form.get("username")).trim().toLowerCase();
   const password = String(form.get("password"));
   const phone = String(form.get("phone")).trim();
-
   const totalFees = Number(form.get("totalFees"));
   const paidFees = Number(form.get("paidFees"));
+
+  const isEditing = editingStudentId !== null;
 
   if (
     !name ||
     !username ||
-    password.length < 8 ||
+    (!isEditing && password.length < 8) ||
+    (password && password.length < 8) ||
     !Number.isFinite(totalFees) ||
     !Number.isFinite(paidFees) ||
     totalFees < 0 ||
     paidFees < 0 ||
     paidFees > totalFees
   ) {
-    alert("Please enter valid details. Password must be at least 8 characters.");
+    alert("Please enter valid details. Password must be at least 8 characters when provided.");
     return;
   }
 
+  const studentData = {
+    name,
+    username,
+    phone,
+    totalFees,
+    paidFees
+  };
+
+  if (password) {
+    studentData.password = password;
+  }
+
   try {
-    await apiRequest("/students", "POST", {
-      name,
-      username,
-      password,
-      phone,
-      totalFees,
-      paidFees
-    });
+    if (isEditing) {
+      await apiRequest(
+        `/students/${editingStudentId}`,
+        "PUT",
+        studentData
+      );
+    } else {
+      await apiRequest("/students", "POST", studentData);
+    }
 
     this.reset();
     $("studentDialog").close();
 
+    editingStudentId = null;
+
     await loadBackendData();
     renderAll();
 
-    showToast("Student added successfully.");
+    showToast(
+      isEditing
+        ? "Student updated successfully."
+        : "Student added successfully."
+    );
 
   } catch (error) {
-    alert(error.message || "Unable to add student.");
-    console.error("Add Student Error:", error);
+    alert(error.message || "Unable to save student.");
+    console.error("Student Save Error:", error);
   }
 });
 
