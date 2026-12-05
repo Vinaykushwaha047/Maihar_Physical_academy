@@ -232,7 +232,7 @@ $("loginForm").addEventListener("submit", async function(event) {
   const loginButton = $("loginButton");
   if (loginButton.disabled) return;
 
-  const username = $("username").value.trim().toLowerCase();
+  const username = $("username").value.trim();
   const password = $("password").value;
 
   $("loginError").textContent = "Please wait...";
