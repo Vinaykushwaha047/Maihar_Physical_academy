@@ -151,6 +151,57 @@ async function apiRequest(path, method = "GET", body = null) {
   return result;
 }
 
+// AUTOMATIC LIVE SYNC
+
+let liveSyncTimer = null;
+let liveSyncInProgress = false;
+
+async function refreshLiveData() {
+  if (!authToken || !currentUser || document.hidden || liveSyncInProgress) return;
+
+  // Avoid redrawing sections while a dialog/form is open.
+  if (document.querySelector("dialog[open]")) return;
+
+  liveSyncInProgress = true;
+
+  try {
+    await loadBackendData();
+
+    if (authToken && currentUser && !document.hidden) {
+      renderProfile();
+      renderAll();
+    }
+  } catch (error) {
+    console.error("Live Sync Error:", error);
+  } finally {
+    liveSyncInProgress = false;
+  }
+}
+
+function stopLiveSync() {
+  if (liveSyncTimer !== null) {
+    clearInterval(liveSyncTimer);
+    liveSyncTimer = null;
+  }
+}
+
+function startLiveSync() {
+  stopLiveSync();
+
+  if (!authToken || !currentUser || document.hidden) return;
+
+  refreshLiveData();
+  liveSyncTimer = setInterval(refreshLiveData, 10000);
+}
+
+document.addEventListener("visibilitychange", function() {
+  if (document.hidden) {
+    stopLiveSync();
+  } else if (authToken && currentUser) {
+    startLiveSync();
+  }
+});
+
 // LOAD DATA FROM DATABASE
 
 async function loadBackendData() {
@@ -286,12 +337,14 @@ $("loginForm").addEventListener("submit", async function(event) {
     document.querySelectorAll(".trainer-only").forEach(element => {
       element.classList.toggle("hidden", !isTrainer());
     });
+
     closeProfileActions();
 
     $("attendanceDate").value = today();
 
     showPage("dashboard");
     renderAll();
+    startLiveSync();
 
   } catch (error) {
     console.error("Login Error:", error);
@@ -308,9 +361,11 @@ $("loginForm").addEventListener("submit", async function(event) {
 
 function today() {
   const date = new Date();
+
   const localDate = new Date(
     date.getTime() - date.getTimezoneOffset() * 60000
   );
+
   return localDate.toISOString().slice(0, 10);
 }
 
@@ -319,6 +374,9 @@ function today() {
 $("logoutBtn").addEventListener("click", function() {
   closeMobileMenu();
   closeProfileActions();
+
+  stopLiveSync();
+
   authToken = null;
   localStorage.removeItem("maihar_auth_token");
   currentUser = null;
@@ -397,6 +455,7 @@ $("profileAvatarButton").addEventListener("click", function() {
   if (!isTrainer()) return;
 
   const isOpen = !$("profileActions").classList.contains("hidden");
+
   $("profileActions").classList.toggle("hidden", isOpen);
   this.setAttribute("aria-expanded", String(!isOpen));
 });
@@ -475,6 +534,7 @@ $("profileNameInput").addEventListener("input", function() {
       this.value,
       currentUser.profilePicture
     );
+
   } else if (removeProfilePicture) {
     updateAvatar(
       "profilePhotoPreview",
@@ -565,6 +625,7 @@ $("profileForm").addEventListener("submit", async function(event) {
   } catch (error) {
     console.error("Profile Update Error:", error);
     showToast(error.message || "Profile update failed.");
+
   } finally {
     if (submitButton) {
       submitButton.disabled = false;
@@ -577,8 +638,12 @@ $("profileForm").addEventListener("submit", async function(event) {
 function setMobileMenuOpen(isOpen) {
   $("appSidebar").classList.toggle("mobile-open", isOpen);
   $("sidebarOverlay").classList.toggle("active", isOpen);
-  $("menuToggle").setAttribute("aria-expanded", String(isOpen));
-  $("menuToggle").setAttribute("aria-label", isOpen ? "Close menu" : "Open menu");
+
+  $("menuToggle").setAttribute("aria-expanded", isOpen);
+  $("menuToggle").setAttribute(
+    "aria-label",
+    isOpen ? "Close menu" : "Open menu"
+  );
 }
 
 function closeMobileMenu() {
@@ -771,6 +836,7 @@ function renderStudents() {
         await loadBackendData();
         renderAll();
         showToast("Student deleted successfully.");
+
       } catch (error) {
         alert(error.message || "Unable to delete student.");
         console.error("Delete Student Error:", error);
@@ -795,6 +861,7 @@ $("addStudentBtn").addEventListener("click", function() {
 
 $("studentForm").addEventListener("submit", async function(event) {
   event.preventDefault();
+
   if (!isTrainer()) return;
 
   const form = new FormData(this);
@@ -842,6 +909,7 @@ $("studentForm").addEventListener("submit", async function(event) {
         "PUT",
         studentData
       );
+
     } else {
       await apiRequest("/students", "POST", studentData);
     }
@@ -1148,6 +1216,7 @@ $("addNoticeBtn").addEventListener("click", function() {
 
 $("noticeForm").addEventListener("submit", async function(event) {
   event.preventDefault();
+
   if (!isTrainer()) return;
 
   const form = new FormData(this);
@@ -1229,15 +1298,19 @@ async function restoreSession() {
     document.querySelectorAll(".trainer-only").forEach(element => {
       element.classList.toggle("hidden", !isTrainer());
     });
+
     closeProfileActions();
 
     $("attendanceDate").value = today();
 
     showPage("dashboard");
     renderAll();
+    startLiveSync();
 
   } catch (error) {
     console.error("Session Restore Error:", error);
+
+    stopLiveSync();
 
     authToken = null;
     currentUser = null;
