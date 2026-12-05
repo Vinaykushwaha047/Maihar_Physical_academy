@@ -206,21 +206,49 @@
 </div>
 
 <!-- ADD STUDENT -->
+
 <dialog id="studentDialog">
   <form id="studentForm" class="dialog-form">
-    <h2>Add New Student</h2>
-    <label>Student Name<input name="name" required></label>
-    <label>Username<input name="username" required></label>
-    <label>Password<input name="password" type="password" minlength="4" required></label>
-    <label>Contact Number<input name="phone"></label>
-    <label>Total Fees<input name="totalFees" type="number" min="0" required></label>
-    <label>Paid Fees<input name="paidFees" type="number" min="0" required></label>
+    <h2 id="studentDialogTitle">Add New Student</h2>
+
+    <label>
+      Student Name
+      <input name="name" required>
+    </label>
+
+    <label>
+      Username
+      <input name="username" required>
+    </label>
+
+    <label>
+      Password
+      <input name="password" type="password" minlength="8">
+      <small>Update करते समय खाली छोड़ सकते हैं।</small>
+    </label>
+
+    <label>
+      Contact Number
+      <input name="phone">
+    </label>
+
+    <label>
+      Total Fees
+      <input name="totalFees" type="number" min="0" required>
+    </label>
+
+    <label>
+      Paid Fees
+      <input name="paidFees" type="number" min="0" required>
+    </label>
+
     <div class="dialog-actions">
-      <button type="submit">Save Student</button>
+      <button type="submit" id="studentSubmitBtn">Save Student</button>
       <button type="button" data-close="studentDialog">Cancel</button>
     </div>
   </form>
 </dialog>
+
 
 <!-- EDIT TRAINER PROFILE -->
 <dialog id="profileDialog">
