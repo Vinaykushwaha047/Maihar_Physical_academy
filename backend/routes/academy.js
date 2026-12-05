@@ -262,12 +262,24 @@ router.post("/students", trainerOnly, async (req, res) => {
     }
 });
 
+
 // UPDATE STUDENT DETAILS
 router.put("/students/:id", trainerOnly, async (req, res) => {
     try {
+        const studentId = Number(req.params.id);
+
+        if (!Number.isInteger(studentId) || studentId <= 0) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid student ID"
+            });
+        }
+
         const {
             name,
             full_name,
+            username,
+            password,
             phone,
             totalFees,
             paidFees,
@@ -275,10 +287,10 @@ router.put("/students/:id", trainerOnly, async (req, res) => {
             batch
         } = req.body;
 
-        const studentId = Number(req.params.id);
-
         const [students] = await db.query(
-            `SELECT id, total_fees, paid_fees
+            `SELECT id, full_name, username, phone,
+                    password_hash, course, batch,
+                    total_fees, paid_fees
              FROM users
              WHERE id = ? AND role = 'student'`,
             [studentId]
@@ -291,12 +303,54 @@ router.put("/students/:id", trainerOnly, async (req, res) => {
             });
         }
 
+        const old = students[0];
+
+        const studentName = String(
+            full_name ?? name ?? old.full_name
+        ).trim();
+
+        const studentUsername = String(
+            username ?? old.username
+        ).trim().toLowerCase();
+
+        if (!studentName || !studentUsername) {
+            return res.status(400).json({
+                success: false,
+                message: "Name and username are required"
+            });
+        }
+
+        if (
+            password !== undefined &&
+            password !== "" &&
+            (typeof password !== "string" || password.length < 8)
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Password must be at least 8 characters"
+            });
+        }
+
+        const [existing] = await db.query(
+            `SELECT id FROM users
+             WHERE username = ? AND id <> ?
+             LIMIT 1`,
+            [studentUsername, studentId]
+        );
+
+        if (existing.length) {
+            return res.status(409).json({
+                success: false,
+                message: "Username already exists"
+            });
+        }
+
         const total = totalFees === undefined
-            ? Number(students[0].total_fees)
+            ? Number(old.total_fees)
             : Number(totalFees);
 
         const paid = paidFees === undefined
-            ? Number(students[0].paid_fees)
+            ? Number(old.paid_fees)
             : Number(paidFees);
 
         if (
@@ -312,22 +366,44 @@ router.put("/students/:id", trainerOnly, async (req, res) => {
             });
         }
 
+        const studentPhone = phone === undefined
+            ? old.phone
+            : (String(phone).trim() || null);
+
+        const studentCourse = course === undefined
+            ? old.course
+            : (course || null);
+
+        const studentBatch = batch === undefined
+            ? old.batch
+            : (batch || null);
+
+        let passwordHash = old.password_hash;
+
+        if (password) {
+            passwordHash = await bcrypt.hash(password, 12);
+        }
+
         await db.query(
             `UPDATE users SET
-             full_name = COALESCE(?, full_name),
-             phone = COALESCE(?, phone),
+             full_name = ?,
+             username = ?,
+             phone = ?,
+             password_hash = ?,
              total_fees = ?,
              paid_fees = ?,
-             course = COALESCE(?, course),
-             batch = COALESCE(?, batch)
+             course = ?,
+             batch = ?
              WHERE id = ? AND role = 'student'`,
             [
-                (full_name || name || "").trim() || null,
-                phone === undefined ? null : phone,
+                studentName,
+                studentUsername,
+                studentPhone,
+                passwordHash,
                 total,
                 paid,
-                course || null,
-                batch || null,
+                studentCourse,
+                studentBatch,
                 studentId
             ]
         );
@@ -338,7 +414,7 @@ router.put("/students/:id", trainerOnly, async (req, res) => {
         });
 
     } catch (error) {
-        console.error(error);
+        console.error("Update Student Error:", error);
 
         res.status(500).json({
             success: false,
@@ -346,6 +422,7 @@ router.put("/students/:id", trainerOnly, async (req, res) => {
         });
     }
 });
+
 
 // DELETE STUDENT
 router.delete("/students/:id", trainerOnly, async (req, res) => {
