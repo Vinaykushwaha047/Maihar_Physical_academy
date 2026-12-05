@@ -62,16 +62,21 @@
 </button>
 
       <h2 id="pageTitle">Dashboard</h2>
-      <div class="user-profile">
-        <div class="profile-avatar" id="profileAvatar" aria-hidden="true">
-          <span id="profileInitials">T</span>
-          <img id="profilePhoto" alt="" hidden>
+      <div class="user-profile" id="userProfile">
+        <div class="profile-avatar-container">
+          <div class="profile-avatar" id="profileAvatar" aria-hidden="true">
+            <span id="profileInitials">T</span>
+            <img id="profilePhoto" alt="" hidden>
+          </div>
+          <button id="profileAvatarButton" class="profile-avatar-trigger trainer-only" type="button" aria-label="Open profile options" aria-controls="profileActions" aria-expanded="false"></button>
         </div>
         <div class="profile-details">
           <span id="profileName">Trainer</span>
           <span id="profileRole">Admin</span>
         </div>
-        <button id="editProfileBtn" class="profile-edit-btn trainer-only" type="button">Edit profile</button>
+        <div id="profileActions" class="profile-actions trainer-only hidden">
+          <button id="editProfileBtn" class="profile-edit-btn" type="button">Edit Profile</button>
+        </div>
       </div>
     </header>
 

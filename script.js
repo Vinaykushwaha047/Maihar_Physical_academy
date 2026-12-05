@@ -286,6 +286,7 @@ $("loginForm").addEventListener("submit", async function(event) {
     document.querySelectorAll(".trainer-only").forEach(element => {
       element.classList.toggle("hidden", !isTrainer());
     });
+    closeProfileActions();
 
     $("attendanceDate").value = today();
 
@@ -317,6 +318,7 @@ function today() {
 
 $("logoutBtn").addEventListener("click", function() {
   closeMobileMenu();
+  closeProfileActions();
   authToken = null;
   localStorage.removeItem("maihar_auth_token");
   currentUser = null;
@@ -386,9 +388,29 @@ function readProfilePicture(file) {
   });
 }
 
-$("editProfileBtn").addEventListener("click", function() {
+function closeProfileActions() {
+  $("profileActions").classList.add("hidden");
+  $("profileAvatarButton").setAttribute("aria-expanded", "false");
+}
+
+$("profileAvatarButton").addEventListener("click", function() {
   if (!isTrainer()) return;
 
+  const isOpen = !$("profileActions").classList.contains("hidden");
+  $("profileActions").classList.toggle("hidden", isOpen);
+  this.setAttribute("aria-expanded", String(!isOpen));
+});
+
+document.addEventListener("click", function(event) {
+  if (!$("userProfile").contains(event.target)) {
+    closeProfileActions();
+  }
+});
+
+function openProfileEditor() {
+  if (!isTrainer()) return;
+
+  closeProfileActions();
   $("profileForm").reset();
 
   $("profileNameInput").value = currentUser.name;
@@ -406,7 +428,9 @@ $("editProfileBtn").addEventListener("click", function() {
   );
 
   $("profileDialog").showModal();
-});
+}
+
+$("editProfileBtn").addEventListener("click", openProfileEditor);
 
 $("profilePhotoInput").addEventListener("change", async function() {
   if (!isTrainer()) return;
@@ -571,6 +595,7 @@ $("sidebarOverlay").addEventListener("click", closeMobileMenu);
 document.addEventListener("keydown", function(event) {
   if (event.key === "Escape") {
     closeMobileMenu();
+    closeProfileActions();
   }
 });
 
@@ -1204,6 +1229,7 @@ async function restoreSession() {
     document.querySelectorAll(".trainer-only").forEach(element => {
       element.classList.toggle("hidden", !isTrainer());
     });
+    closeProfileActions();
 
     $("attendanceDate").value = today();
 
