@@ -33,10 +33,11 @@
 <!-- APPLICATION -->
 <div id="app" class="app hidden">
 
-  <aside class="sidebar">
+  <aside id="appSidebar" class="sidebar">
     <div class="academy-logo">
       <img src="academy-logo.png" alt="Maihar Physical Academy" class="logo">
       <h3>Maihar Physical Academy</h3>
+      <button id="sidebarClose" class="sidebar-close" type="button" aria-label="Close menu">✕</button>
     </div>
 
     <nav>
@@ -45,15 +46,21 @@
       <button class="nav-link" data-page="attendance">Attendance</button>
       <button class="nav-link" data-page="fees">Fees Details</button>
       <button class="nav-link" data-page="notifications">Notifications</button>
-      <button class="nav-link" data-page="multimedia">Multimedia</button>
       <button class="nav-link" data-page="contact">Contact</button>
     </nav>
 
     <button id="logoutBtn" class="logout-btn">Logout</button>
   </aside>
 
+  <div id="sidebarOverlay" class="sidebar-overlay"></div>
+
   <main class="main-content">
     <header class="topbar">
+
+<button id="menuToggle" class="menu-toggle" type="button" aria-label="Open menu" aria-controls="appSidebar" aria-expanded="false">
+  ☰
+</button>
+
       <h2 id="pageTitle">Dashboard</h2>
       <div class="user-profile">
         <div class="profile-avatar" id="profileAvatar" aria-hidden="true">
@@ -71,11 +78,21 @@
     <div class="content">
 
       <section id="dashboardPage" class="page active-page">
-        <div class="welcome">
-          <p>WELCOME TO</p>
-          <h1>Maihar Physical Academy</h1>
-          <span>Student Management Portal</span>
-        </div>
+        
+<div class="welcome">
+  <div class="welcome-copy">
+    <p>WELCOME TO</p>
+    <h1>Maihar Physical Academy</h1>
+    <span class="welcome-tagline">Dream • Prepare • Achieve</span>
+  </div>
+
+  <div class="welcome-motto">
+    Stronger<br>
+    Fitter<br>
+    <strong>Brighter Future</strong>
+  </div>
+</div>
+
 
         <div class="dashboard-cards">
           <div class="card trainer-only">
@@ -97,7 +114,55 @@
         </div>
 
         <h3>Latest Notifications</h3>
-        <div id="dashboardNotices"></div>
+        
+<div class="dashboard-lower">
+  <section class="dashboard-panel notices-panel">
+    <h3>Latest Notifications</h3>
+    <div id="dashboardNotices"></div>
+  </section>
+
+  <section class="dashboard-panel schedule-panel">
+    <h3>▦ Training Schedule</h3>
+    <ul>
+      <li><strong>06:00 AM</strong> – Physical Training</li>
+      <li><strong>08:00 AM</strong> – Running Practice</li>
+      <li><strong>04:00 PM</strong> – Strength Training</li>
+    </ul>
+  </section>
+</div>
+
+<section class="dashboard-social">
+  <h3>Our Social Media</h3>
+  <a href="https://wa.me/">
+    <svg class="social-icon whatsapp-icon" viewBox="0 0 48 48" aria-hidden="true">
+      <path d="M24 5a18 18 0 0 0-15.5 27.2L6 42l10.1-2.6A18 18 0 1 0 24 5Z" fill="none" stroke="currentColor" stroke-width="3"/>
+      <path d="M17 15c1.2-1.2 3.2-.6 3.8 1.1l1.2 3.1c.4 1.1.1 2.2-.8 2.9l-1.4 1c1.7 3.3 4.1 5.7 7.4 7.4l1-1.4c.7-.9 1.8-1.2 2.9-.8l3.1 1.2c1.7.6 2.3 2.6 1.1 3.8l-1.4 1.4c-1.2 1.2-3 1.7-4.7 1.2-9.2-2.7-16.2-9.7-18.9-18.9-.5-1.7 0-3.5 1.2-4.7Z" fill="currentColor"/>
+    </svg>
+    <span>WhatsApp · Join Now</span>
+  </a>
+  <a href="https://www.instagram.com/maiharphysicalacademy/">
+    <svg class="social-icon instagram-icon" viewBox="0 0 48 48" aria-hidden="true">
+      <rect x="7" y="7" width="34" height="34" rx="10" fill="none" stroke="currentColor" stroke-width="4"/>
+      <circle cx="24" cy="24" r="8" fill="none" stroke="currentColor" stroke-width="4"/>
+      <circle cx="35" cy="13" r="2.5" fill="currentColor"/>
+    </svg>
+    <span>Instagram · Follow Us</span>
+  </a>
+  <a href="https://www.facebook.com/">
+    <svg class="social-icon facebook-icon" viewBox="0 0 48 48" aria-hidden="true">
+      <path d="M27 42V26h6l1-7h-7v-4c0-2 1-3 3-3h4V6c-1-.2-3-.5-5-.5-6 0-10 3.6-10 10v3.5h-6v7h6v16Z" fill="currentColor"/>
+    </svg>
+    <span>Facebook · Like Page</span>
+  </a>
+  <a href="mailto:academy@example.com">
+    <svg class="social-icon email-icon" viewBox="0 0 48 48" aria-hidden="true">
+      <rect x="5" y="10" width="38" height="28" rx="5" fill="none" stroke="currentColor" stroke-width="3"/>
+      <path d="m7 14 17 13 17-13" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <span>Email · Contact Us</span>
+  </a>
+</section>
+
       </section>
 
       <section id="studentsPage" class="page">
@@ -159,41 +224,6 @@
         <div id="allNotices"></div>
       </section>
 
-      <section id="multimediaPage" class="page">
-        <h2>Connect With Us</h2>
-        <div class="social-links">
-          <a href="https://www.whatsapp.com/" target="_blank" rel="noopener">
-            <svg class="social-icon whatsapp-icon" viewBox="0 0 48 48" aria-hidden="true">
-              <path d="M24 5a18 18 0 0 0-15.5 27.2L6 42l10.1-2.6A18 18 0 1 0 24 5Z" fill="none" stroke="currentColor" stroke-width="3"/>
-              <path d="M17 15c1.2-1.2 3.2-.6 3.8 1.1l1.2 3.1c.4 1.1.1 2.2-.8 2.9l-1.4 1c1.7 3.3 4.1 5.7 7.4 7.4l1-1.4c.7-.9 1.8-1.2 2.9-.8l3.1 1.2c1.7.6 2.3 2.6 1.1 3.8l-1.4 1.4c-1.2 1.2-3 1.7-4.7 1.2-9.2-2.7-16.2-9.7-18.9-18.9-.5-1.7 0-3.5 1.2-4.7Z" fill="currentColor"/>
-            </svg>
-            <span>WhatsApp</span>
-          </a>
-          <a href="https://www.instagram.com/" target="_blank" rel="noopener">
-            <svg class="social-icon instagram-icon" viewBox="0 0 48 48" aria-hidden="true">
-              <rect x="7" y="7" width="34" height="34" rx="10" fill="none" stroke="currentColor" stroke-width="4"/>
-              <circle cx="24" cy="24" r="8" fill="none" stroke="currentColor" stroke-width="4"/>
-              <circle cx="35" cy="13" r="2.5" fill="currentColor"/>
-            </svg>
-            <span>Instagram</span>
-          </a>
-          <a href="https://www.facebook.com/" target="_blank" rel="noopener">
-            <svg class="social-icon facebook-icon" viewBox="0 0 48 48" aria-hidden="true">
-              <path d="M27 42V26h6l1-7h-7v-4c0-2 1-3 3-3h4V6c-1-.2-3-.5-5-.5-6 0-10 3.6-10 10v3.5h-6v7h6v16Z" fill="currentColor"/>
-            </svg>
-            <span>Facebook</span>
-          </a>
-          <a href="mailto:academy@example.com">
-            <svg class="social-icon email-icon" viewBox="0 0 48 48" aria-hidden="true">
-              <rect x="5" y="10" width="38" height="28" rx="5" fill="none" stroke="currentColor" stroke-width="3"/>
-              <path d="m7 14 17 13 17-13" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-            <span>Email</span>
-          </a>
-        </div>
-        <p class="info-note">Replace these sample links with the academy's official links.</p>
-      </section>
-
       <section id="contactPage" class="page">
         <h2>Contact Maihar Physical Academy</h2>
         <p>For academy-related enquiries, contact us.</p>
@@ -201,7 +231,11 @@
       </section>
 
     </div>
-    <footer>© <span id="year"></span> Maihar Physical Academy. All rights reserved.</footer>
+    <footer>
+      <span>© <span id="year"></span> Maihar Physical Academy. All rights reserved.</span>
+      <span>Website Development</span>
+      <a href="https://wa.me/918103695085" target="_blank" rel="noopener noreferrer">Contact Us</a>
+    </footer>
   </main>
 </div>
 

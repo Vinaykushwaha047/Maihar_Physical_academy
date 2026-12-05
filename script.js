@@ -279,6 +279,7 @@ $("loginForm").addEventListener("submit", async function(event) {
     $("loginError").textContent = "";
     $("loginPage").classList.add("hidden");
     $("app").classList.remove("hidden");
+    closeMobileMenu();
 
     renderProfile();
 
@@ -315,6 +316,7 @@ function today() {
 // LOGOUT
 
 $("logoutBtn").addEventListener("click", function() {
+  closeMobileMenu();
   authToken = null;
   localStorage.removeItem("maihar_auth_token");
   currentUser = null;
@@ -548,6 +550,30 @@ $("profileForm").addEventListener("submit", async function(event) {
 
 // NAVIGATION
 
+function setMobileMenuOpen(isOpen) {
+  $("appSidebar").classList.toggle("mobile-open", isOpen);
+  $("sidebarOverlay").classList.toggle("active", isOpen);
+  $("menuToggle").setAttribute("aria-expanded", String(isOpen));
+  $("menuToggle").setAttribute("aria-label", isOpen ? "Close menu" : "Open menu");
+}
+
+function closeMobileMenu() {
+  setMobileMenuOpen(false);
+}
+
+$("menuToggle").addEventListener("click", function() {
+  setMobileMenuOpen(!$("appSidebar").classList.contains("mobile-open"));
+});
+
+$("sidebarClose").addEventListener("click", closeMobileMenu);
+$("sidebarOverlay").addEventListener("click", closeMobileMenu);
+
+document.addEventListener("keydown", function(event) {
+  if (event.key === "Escape") {
+    closeMobileMenu();
+  }
+});
+
 function showPage(page) {
   const allowedPages = [
     "dashboard",
@@ -555,7 +581,6 @@ function showPage(page) {
     "attendance",
     "fees",
     "notifications",
-    "multimedia",
     "contact"
   ];
 
@@ -578,7 +603,6 @@ function showPage(page) {
     attendance: "Attendance",
     fees: "Fees Details",
     notifications: "Notifications",
-    multimedia: "Multimedia",
     contact: "Contact"
   };
 
@@ -589,6 +613,7 @@ document.querySelectorAll(".nav-link").forEach(button => {
   button.addEventListener("click", function() {
     showPage(this.dataset.page);
     renderAll();
+    closeMobileMenu();
   });
 });
 
@@ -1172,6 +1197,7 @@ async function restoreSession() {
 
     $("loginPage").classList.add("hidden");
     $("app").classList.remove("hidden");
+    closeMobileMenu();
 
     renderProfile();
 
