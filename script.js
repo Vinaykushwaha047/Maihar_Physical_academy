@@ -1182,7 +1182,7 @@ function renderFees() {
 
       $("paymentForm").reset();
       $("paymentStudentId").value = student.id;
-      $("paymentStudentName").textContent = student.name;
+      $("paymentStudentName").value = student.name;
       $("paymentRemaining").value = money(remaining);
       $("paymentAmount").max = remaining;
       $("paymentAmount").value = "";
@@ -1246,7 +1246,7 @@ $("paymentForm").addEventListener("submit", async function(event) {
     await apiRequest("/payments", "POST", {
       studentId,
       amount,
-      mode: mode === "cash" ? "Cash" : "UPI"
+      paymentMode: mode
     });
 
     $("paymentDialog").close();
