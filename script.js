@@ -1183,7 +1183,7 @@ function renderFees() {
       $("paymentForm").reset();
       $("paymentStudentId").value = student.id;
       $("paymentStudentName").textContent = student.name;
-      $("paymentBalance").textContent = "Remaining Balance: " + money(remaining);
+      $("paymentRemaining").value = money(remaining);
       $("paymentAmount").max = remaining;
       $("paymentAmount").value = "";
 
