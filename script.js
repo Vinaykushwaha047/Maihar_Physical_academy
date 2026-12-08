@@ -1417,6 +1417,75 @@ if (!printWindow) {
           padding-bottom: 15px;
           margin-bottom: 20px;
         }
+        
+        .brand-logo {
+  width: 95px;
+  height: 95px;
+  object-fit: contain;
+  display: block;
+  margin: 0 auto 10px;
+}
+
+.header h1 {
+  margin: 0 0 8px;
+  color: #6c4ce4;
+  font-size: 25px;
+}
+
+.signature {
+  margin-top: 45px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 20px;
+}
+
+.signature-box {
+  width: 48%;
+  text-align: center;
+}
+
+.signature-line {
+  border-top: 1px solid #555;
+  padding-top: 8px;
+  font-size: 13px;
+}
+
+.academy-stamp {
+  width: 112px;
+  height: 112px;
+  margin: 0 auto 10px;
+  border: 4px double #1745b5;
+  border-radius: 50%;
+  color: #1745b5;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  box-sizing: border-box;
+  transform: rotate(-8deg);
+  font-weight: bold;
+  outline: 1px solid #1745b5;
+  outline-offset: -9px;
+}
+
+.academy-stamp strong {
+  font-size: 11px;
+  max-width: 85px;
+}
+
+.academy-stamp span {
+  font-size: 10px;
+  margin-top: 5px;
+}
+
+@media print {
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
 
         .header h1 {
           margin: 0 0 8px;
