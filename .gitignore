@@ -1,3 +1,29 @@
+
+# Environment and secrets
 backend/.env
+.env
+
+# Dependencies
+node_modules/
 backend/node_modules/
+
+# Private signing files
+*.jks
+*.keystore
+Keystore*.txt
+
+# APK files
+*.apk
+
+# Temporary and backup files
+backend/check-tls.js
+merge-review/
+script-backup.js
+
+# Android generated files
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/.idea/
 backend/reset-trainer.js

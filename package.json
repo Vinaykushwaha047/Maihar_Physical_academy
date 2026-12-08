@@ -1,0 +1,29 @@
+{
+  "name": "academy",
+  "version": "1.0.0",
+  "description": "",
+  "main": "script-backup.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Vinaykushwaha047/Maihar_Physical_academy.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/Vinaykushwaha047/Maihar_Physical_academy/issues"
+  },
+  "homepage": "https://github.com/Vinaykushwaha047/Maihar_Physical_academy#readme",
+  "dependencies": {
+    "@capacitor/android": "^9.1.0",
+    "@capacitor/cli": "^9.1.0",
+    "@capacitor/core": "^9.1.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0"
+  }
+}

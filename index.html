@@ -59,141 +59,167 @@
   <main class="main-content">
     <header class="topbar">
 
-<button id="menuToggle" class="menu-toggle" type="button" aria-label="Open menu" aria-controls="appSidebar" aria-expanded="false">
-  ☰
-</button>
+      <button id="menuToggle" class="menu-toggle" type="button"
+        aria-label="Open menu" aria-controls="appSidebar" aria-expanded="false">
+        ☰
+      </button>
 
       <h2 id="pageTitle">Dashboard</h2>
+
       <div class="user-profile" id="userProfile">
         <div class="profile-avatar-container">
           <div class="profile-avatar" id="profileAvatar" aria-hidden="true">
             <span id="profileInitials">T</span>
             <img id="profilePhoto" alt="" hidden>
           </div>
-          <button id="profileAvatarButton" class="profile-avatar-trigger trainer-only" type="button" aria-label="Open profile options" aria-controls="profileActions" aria-expanded="false"></button>
+          <button id="profileAvatarButton"
+            class="profile-avatar-trigger trainer-only"
+            type="button" aria-label="Open profile options"
+            aria-controls="profileActions" aria-expanded="false"></button>
         </div>
+
         <div class="profile-details">
           <span id="profileName">Trainer</span>
           <span id="profileRole">Admin</span>
         </div>
+
         <div id="profileActions" class="profile-actions trainer-only hidden">
-          <button id="editProfileBtn" class="profile-edit-btn" type="button">Edit Profile</button>
+          <button id="editProfileBtn" class="profile-edit-btn" type="button">
+            Edit Profile
+          </button>
         </div>
       </div>
     </header>
 
     <div class="content">
 
+      <!-- DASHBOARD -->
       <section id="dashboardPage" class="page active-page">
-        
-<div class="welcome">
-  <div class="welcome-copy">
-    <p>WELCOME TO</p>
-    <h1>Maihar Physical Academy</h1>
-    <span class="welcome-tagline">Dream • Prepare • Achieve</span>
-  </div>
 
-  <div class="welcome-motto">
-    Stronger<br>
-    Fitter<br>
-    <strong>Brighter Future</strong>
-  </div>
-</div>
+        <div class="welcome">
+          <div class="welcome-copy">
+            <p>WELCOME TO</p>
+            <h1>Maihar Physical Academy</h1>
+            <span class="welcome-tagline">Dream • Prepare • Achieve</span>
+          </div>
 
+          <div class="welcome-motto">
+            Stronger<br>
+            Fitter<br>
+            <strong>Brighter Future</strong>
+          </div>
+        </div>
 
         <div class="dashboard-cards">
           <div class="card trainer-only">
             <h3>Total Students</h3>
             <h1 id="totalStudents">0</h1>
           </div>
+
           <div class="card">
             <h3>Attendance</h3>
             <h1 id="dashboardAttendance">—</h1>
           </div>
+
           <div class="card">
             <h3>Fees Pending</h3>
             <h1 id="dashboardPending">₹0</h1>
           </div>
+
           <div class="card">
             <h3>Notifications</h3>
             <h1 id="totalNotices">0</h1>
           </div>
         </div>
 
-        <h3>Latest Notifications</h3>
-        
-<div class="dashboard-lower">
-  <section class="dashboard-panel notices-panel">
-    <h3>Latest Notifications</h3>
-    <div id="dashboardNotices"></div>
-  </section>
+        <div class="dashboard-lower">
+          <section class="dashboard-panel notices-panel">
+            <h3>Latest Notifications</h3>
+            <div id="dashboardNotices"></div>
+          </section>
 
-  <section class="dashboard-panel schedule-panel">
-    <h3>▦ Training Schedule</h3>
-    <ul>
-      <li><strong>06:00 AM</strong> – Physical Training</li>
-      <li><strong>08:00 AM</strong> – Running Practice</li>
-      <li><strong>04:00 PM</strong> – Strength Training</li>
-    </ul>
-  </section>
-</div>
+          <section class="dashboard-panel schedule-panel">
+            <h3>▦ Training Schedule</h3>
+            <ul>
+              <li><strong>06:00 AM</strong> – Physical Training</li>
+              <li><strong>08:00 AM</strong> – Running Practice</li>
+              <li><strong>04:00 PM</strong> – Strength Training</li>
+            </ul>
+          </section>
+        </div>
 
-<section class="dashboard-social">
-  <h3>Our Social Media</h3>
-  <a href="https://wa.me/">
-    <svg class="social-icon whatsapp-icon" viewBox="0 0 48 48" aria-hidden="true">
-      <path d="M24 5a18 18 0 0 0-15.5 27.2L6 42l10.1-2.6A18 18 0 1 0 24 5Z" fill="none" stroke="currentColor" stroke-width="3"/>
-      <path d="M17 15c1.2-1.2 3.2-.6 3.8 1.1l1.2 3.1c.4 1.1.1 2.2-.8 2.9l-1.4 1c1.7 3.3 4.1 5.7 7.4 7.4l1-1.4c.7-.9 1.8-1.2 2.9-.8l3.1 1.2c1.7.6 2.3 2.6 1.1 3.8l-1.4 1.4c-1.2 1.2-3 1.7-4.7 1.2-9.2-2.7-16.2-9.7-18.9-18.9-.5-1.7 0-3.5 1.2-4.7Z" fill="currentColor"/>
-    </svg>
-    <span>WhatsApp · Join Now</span>
-  </a>
-  <a href="https://www.instagram.com/maiharphysicalacademy/">
-    <svg class="social-icon instagram-icon" viewBox="0 0 48 48" aria-hidden="true">
-      <rect x="7" y="7" width="34" height="34" rx="10" fill="none" stroke="currentColor" stroke-width="4"/>
-      <circle cx="24" cy="24" r="8" fill="none" stroke="currentColor" stroke-width="4"/>
-      <circle cx="35" cy="13" r="2.5" fill="currentColor"/>
-    </svg>
-    <span>Instagram · Follow Us</span>
-  </a>
-  <a href="https://www.facebook.com/">
-    <svg class="social-icon facebook-icon" viewBox="0 0 48 48" aria-hidden="true">
-      <path d="M27 42V26h6l1-7h-7v-4c0-2 1-3 3-3h4V6c-1-.2-3-.5-5-.5-6 0-10 3.6-10 10v3.5h-6v7h6v16Z" fill="currentColor"/>
-    </svg>
-    <span>Facebook · Like Page</span>
-  </a>
-  <a href="mailto:academy@example.com">
-    <svg class="social-icon email-icon" viewBox="0 0 48 48" aria-hidden="true">
-      <rect x="5" y="10" width="38" height="28" rx="5" fill="none" stroke="currentColor" stroke-width="3"/>
-      <path d="m7 14 17 13 17-13" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-    </svg>
-    <span>Email · Contact Us</span>
-  </a>
-</section>
+        <section class="dashboard-social">
+          <h3>Our Social Media</h3>
+
+          <a href="https://wa.me/">
+            <svg class="social-icon whatsapp-icon" viewBox="0 0 48 48" aria-hidden="true">
+              <path d="M24 5a18 18 0 0 0-15.5 27.2L6 42l10.1-2.6A18 18 0 1 0 24 5Z" fill="none" stroke="currentColor" stroke-width="3"/>
+              <path d="M17 15c1.2-1.2 3.2-.6 3.8 1.1l1.2 3.1c.4 1.1.1 2.2-.8 2.9l-1.4 1c1.7 3.3 4.1 5.7 7.4 7.4l1-1.4c.7-.9 1.8-1.2 2.9-.8l3.1 1.2c1.7.6 2.3 2.6 1.1 3.8l-1.4 1.4c-1.2 1.2-3 1.7-4.7 1.2-9.2-2.7-16.2-9.7-18.9-18.9-.5-1.7 0-3.5 1.2-4.7Z" fill="currentColor"/>
+            </svg>
+            <span>WhatsApp · Join Now</span>
+          </a>
+
+          <a href="https://www.instagram.com/maiharphysicalacademy/">
+            <svg class="social-icon instagram-icon" viewBox="0 0 48 48" aria-hidden="true">
+              <rect x="7" y="7" width="34" height="34" rx="10" fill="none" stroke="currentColor" stroke-width="4"/>
+              <circle cx="24" cy="24" r="8" fill="none" stroke="currentColor" stroke-width="4"/>
+              <circle cx="35" cy="13" r="2.5" fill="currentColor"/>
+            </svg>
+            <span>Instagram · Follow Us</span>
+          </a>
+
+          <a href="https://www.facebook.com/">
+            <svg class="social-icon facebook-icon" viewBox="0 0 48 48" aria-hidden="true">
+              <path d="M27 42V26h6l1-7h-7v-4c0-2 1-3 3-3h4V6c-1-.2-3-.5-5-.5-6 0-10 3.6-10 10v3.5h-6v7h6v16Z" fill="currentColor"/>
+            </svg>
+            <span>Facebook · Like Page</span>
+          </a>
+
+          <a href="mailto:academy@example.com">
+            <svg class="social-icon email-icon" viewBox="0 0 48 48" aria-hidden="true">
+              <rect x="5" y="10" width="38" height="28" rx="5" fill="none" stroke="currentColor" stroke-width="3"/>
+              <path d="m7 14 17 13 17-13" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>Email · Contact Us</span>
+          </a>
+        </section>
 
       </section>
 
+      <!-- STUDENTS -->
       <section id="studentsPage" class="page">
         <div class="section-title">
           <h2>Student Management</h2>
           <button id="addStudentBtn">+ Add Student</button>
         </div>
+
         <div class="table-container">
           <table>
             <thead>
-              <tr><th>Name</th><th>Username</th><th>Contact</th><th>Total Fees</th><th>Paid Fees</th><th>Action</th></tr>
+              <tr>
+                <th>Name</th>
+                <th>Username</th>
+                <th>Contact</th>
+                <th>Total Fees</th>
+                <th>Paid Fees</th>
+                <th>Action</th>
+              </tr>
             </thead>
             <tbody id="studentsTable"></tbody>
           </table>
         </div>
       </section>
 
+      <!-- ATTENDANCE -->
       <section id="attendancePage" class="page">
         <div class="section-title">
           <h2>Attendance Management</h2>
-          <label class="attendance-date-label">Selected Date
+          <label class="attendance-date-label">
+            Selected Date
             <input type="date" id="attendanceDate">
           </label>
         </div>
+
         <div class="attendance-calendar-card">
           <div class="attendance-calendar-heading">
             <h3 id="attendanceMonth"></h3>
@@ -203,26 +229,70 @@
               <span><i class="legend-dot unmarked"></i>No record</span>
             </div>
           </div>
-          <div id="attendanceCalendar" class="attendance-calendar" aria-label="Attendance calendar"></div>
+          <div id="attendanceCalendar" class="attendance-calendar"
+            aria-label="Attendance calendar"></div>
         </div>
+
         <div class="table-container">
           <table>
-            <thead><tr><th>Student Name</th><th>Username</th><th>Attendance</th></tr></thead>
+            <thead>
+              <tr>
+                <th>Student Name</th>
+                <th>Username</th>
+                <th>Attendance</th>
+              </tr>
+            </thead>
             <tbody id="attendanceTable"></tbody>
           </table>
         </div>
       </section>
 
+      <!-- FEES -->
       <section id="feesPage" class="page">
         <h2>Student Fees Details</h2>
+
         <div class="table-container">
           <table>
-            <thead><tr><th>Student Name</th><th>Total Fees</th><th>Paid Fees</th><th>Remaining Fees</th><th>Update</th></tr></thead>
+            <thead>
+              <tr>
+                <th>Student Name</th>
+                <th>Total Fees</th>
+                <th>Paid Fees</th>
+                <th>Remaining Fees</th>
+                <th class="trainer-only">Action</th>
+              </tr>
+            </thead>
             <tbody id="feesTable"></tbody>
+          </table>
+        </div>
+
+        <!-- PAYMENT RECEIPTS -->
+        <div class="section-title" style="margin-top:30px;">
+          <h2>Payment Receipts</h2>
+        </div>
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Receipt No.</th>
+                <th>Student</th>
+                <th>Date</th>
+                <th>Amount</th>
+                <th>Mode</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="receiptsList">
+              <tr>
+                <td colspan="6">No payment receipts available.</td>
+              </tr>
+            </tbody>
           </table>
         </div>
       </section>
 
+      <!-- NOTIFICATIONS -->
       <section id="notificationsPage" class="page">
         <div class="section-title">
           <h2>Academy Notifications</h2>
@@ -231,6 +301,7 @@
         <div id="allNotices"></div>
       </section>
 
+      <!-- CONTACT -->
       <section id="contactPage" class="page">
         <h2>Contact Maihar Physical Academy</h2>
         <p>For academy-related enquiries, contact us.</p>
@@ -238,6 +309,7 @@
       </section>
 
     </div>
+
     <footer>
       <span>© <span id="year"></span> Maihar Physical Academy. All rights reserved.</span>
       <span>Website Development</span>
@@ -246,8 +318,7 @@
   </main>
 </div>
 
-<!-- ADD STUDENT -->
-
+<!-- ADD / UPDATE STUDENT -->
 <dialog id="studentDialog">
   <form id="studentForm" class="dialog-form">
     <h2 id="studentDialogTitle">Add New Student</h2>
@@ -276,11 +347,7 @@
     <label>
       Total Fees
       <input name="totalFees" type="number" min="0" required>
-    </label>
-
-    <label>
-      Paid Fees
-      <input name="paidFees" type="number" min="0" required>
+      <small id="studentFeeHelp">Total fees can be changed before the first payment.</small>
     </label>
 
     <div class="dialog-actions">
@@ -290,25 +357,87 @@
   </form>
 </dialog>
 
+<!-- RECEIVE PAYMENT -->
+<dialog id="paymentDialog">
+  <form id="paymentForm" class="dialog-form">
+    <h2>Receive Student Payment</h2>
+
+    <input type="hidden" id="paymentStudentId">
+
+    <label>
+      Student Name
+      <input id="paymentStudentName" readonly>
+    </label>
+
+    <label>
+      Remaining Balance
+      <input id="paymentRemaining" readonly>
+    </label>
+
+    <label>
+      Payment Amount
+      <input id="paymentAmount" type="number" min="0.01"
+        step="0.01" placeholder="Enter amount" required>
+    </label>
+
+    <label>
+      Payment Mode
+      <select id="paymentMode" required>
+        <option value="cash">Cash</option>
+        <option value="upi">UPI</option>
+      </select>
+    </label>
+
+    <div class="dialog-actions">
+      <button type="submit" id="paymentSubmitBtn">Confirm Payment</button>
+      <button type="button" data-close="paymentDialog">Cancel</button>
+    </div>
+  </form>
+</dialog>
 
 <!-- EDIT TRAINER PROFILE -->
 <dialog id="profileDialog">
   <form id="profileForm" class="dialog-form">
     <h2>Edit Trainer Profile</h2>
+
     <div class="profile-photo-editor">
       <div class="profile-avatar profile-avatar-preview" aria-hidden="true">
         <span id="profilePreviewInitials">T</span>
         <img id="profilePhotoPreview" alt="" hidden>
       </div>
-      <label>Profile picture
+
+      <label>
+        Profile picture
         <input id="profilePhotoInput" type="file" accept="image/*">
       </label>
-      <button id="removeProfilePhoto" type="button" class="secondary-button">Remove photo</button>
+
+      <button id="removeProfilePhoto" type="button"
+        class="secondary-button">Remove photo</button>
     </div>
-    <label>Trainer name<input id="profileNameInput" name="name" required></label>
-    <label>Username<input id="profileUsernameInput" name="username" required autocomplete="username"></label>
-    <label>New password<input id="profilePasswordInput" name="password" type="password" minlength="4" autocomplete="new-password" placeholder="Leave blank to keep current password"></label>
-    <label>Contact number<input id="profilePhoneInput" name="phone" type="tel"></label>
+
+    <label>
+      Trainer name
+      <input id="profileNameInput" name="name" required>
+    </label>
+
+    <label>
+      Username
+      <input id="profileUsernameInput" name="username"
+        required autocomplete="username">
+    </label>
+
+    <label>
+      New password
+      <input id="profilePasswordInput" name="password"
+        type="password" minlength="4" autocomplete="new-password"
+        placeholder="Leave blank to keep current password">
+    </label>
+
+    <label>
+      Contact number
+      <input id="profilePhoneInput" name="phone" type="tel">
+    </label>
+
     <div class="dialog-actions">
       <button type="submit">Save Profile</button>
       <button type="button" data-close="profileDialog">Cancel</button>
@@ -320,8 +449,17 @@
 <dialog id="noticeDialog">
   <form id="noticeForm" class="dialog-form">
     <h2>Upload Notice</h2>
-    <label>Notice Title<input name="title" required></label>
-    <label>Notice Details<textarea name="body" rows="4" required></textarea></label>
+
+    <label>
+      Notice Title
+      <input name="title" required>
+    </label>
+
+    <label>
+      Notice Details
+      <textarea name="body" rows="4" required></textarea>
+    </label>
+
     <div class="dialog-actions">
       <button type="submit">Publish Notice</button>
       <button type="button" data-close="noticeDialog">Cancel</button>
@@ -330,7 +468,9 @@
 </dialog>
 
 <div id="toast"></div>
+
 <script src="script.js"></script>
+
 <script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
@@ -340,5 +480,6 @@ if ("serviceWorker" in navigator) {
   });
 }
 </script>
+
 </body>
 </html>

@@ -2,35 +2,10 @@
 const STORAGE_KEY = "maihar_academy_data";
 
 const defaultData = {
-  users: [
-    {
-      id: "trainer1",
-      name: "Academy Trainer",
-      username: "trainer",
-      password: "MPA@123",
-      role: "trainer"
-    },
-    {
-      id: "student1",
-      name: "Demo Student",
-      username: "student01",
-      password: "123456",
-      role: "student",
-      phone: "",
-      totalFees: 12000,
-      paidFees: 5000
-    }
-  ],
+  users: [],
   attendance: {},
-  notices: [
-    {
-      id: "notice1",
-      title: "Welcome to Maihar Physical Academy",
-      body: "Welcome to the academy portal. Please check notifications regularly.",
-      date: new Date().toLocaleDateString("en-IN"),
-      by: "Academy Trainer"
-    }
-  ]
+  notices: [],
+  payments: []
 };
 
 let data = loadData();
@@ -58,7 +33,7 @@ function isTrainer() {
 function studentsList() {
   return data.users.filter(user =>
     user.role === "student" &&
-    (isTrainer() || user.id === currentUser.id)
+    (isTrainer() || String(user.id) === String(currentUser.id))
   );
 }
 
@@ -142,7 +117,14 @@ async function apiRequest(path, method = "GET", body = null) {
   }
 
   const response = await fetch(`${API_URL}/api${path}`, options);
-  const result = await response.json();
+
+  let result;
+
+  try {
+    result = await response.json();
+  } catch {
+    throw new Error("Invalid server response.");
+  }
 
   if (!response.ok || result.success === false) {
     throw new Error(result.message || "Request failed");
@@ -158,8 +140,6 @@ let liveSyncInProgress = false;
 
 async function refreshLiveData() {
   if (!authToken || !currentUser || document.hidden || liveSyncInProgress) return;
-
-  // Avoid redrawing sections while a dialog/form is open.
   if (document.querySelector("dialog[open]")) return;
 
   liveSyncInProgress = true;
@@ -207,7 +187,6 @@ document.addEventListener("visibilitychange", function() {
 async function loadBackendData() {
   const profile = await apiRequest("/me");
 
-  // Always refresh logged-in user from database
   currentUser.id = profile.user.id;
   currentUser.name = profile.user.full_name;
   currentUser.username = profile.user.username;
@@ -219,6 +198,7 @@ async function loadBackendData() {
 
   const attendanceResult = await apiRequest("/attendance");
   const noticesResult = await apiRequest("/notices");
+  const paymentsResult = await apiRequest("/payments");
 
   const studentsResult = isTrainer()
     ? await apiRequest("/students")
@@ -254,7 +234,7 @@ async function loadBackendData() {
 
   data.attendance = {};
 
-  attendanceResult.attendance.forEach(record => {
+  (attendanceResult.attendance || []).forEach(record => {
     const date = String(record.attendance_date).slice(0, 10);
 
     if (!data.attendance[date]) {
@@ -266,13 +246,15 @@ async function loadBackendData() {
       record.status.slice(1).toLowerCase();
   });
 
-  data.notices = noticesResult.notices.map(notice => ({
+  data.notices = (noticesResult.notices || []).map(notice => ({
     id: notice.id,
     title: notice.title,
     body: notice.body,
     date: new Date(notice.created_at).toLocaleDateString("en-IN"),
     by: notice.trainer_name || "Academy Trainer"
   }));
+
+  data.payments = paymentsResult.payments || [];
 }
 
 // LOGIN
@@ -330,14 +312,10 @@ $("loginForm").addEventListener("submit", async function(event) {
     $("loginError").textContent = "";
     $("loginPage").classList.add("hidden");
     $("app").classList.remove("hidden");
+
     closeMobileMenu();
-
     renderProfile();
-
-    document.querySelectorAll(".trainer-only").forEach(element => {
-      element.classList.toggle("hidden", !isTrainer());
-    });
-
+    applyRoleVisibility();
     closeProfileActions();
 
     $("attendanceDate").value = today();
@@ -369,12 +347,17 @@ function today() {
   return localDate.toISOString().slice(0, 10);
 }
 
+function applyRoleVisibility() {
+  document.querySelectorAll(".trainer-only").forEach(element => {
+    element.classList.toggle("hidden", !isTrainer());
+  });
+}
+
 // LOGOUT
 
 $("logoutBtn").addEventListener("click", function() {
   closeMobileMenu();
   closeProfileActions();
-
   stopLiveSync();
 
   authToken = null;
@@ -534,7 +517,6 @@ $("profileNameInput").addEventListener("input", function() {
       this.value,
       currentUser.profilePicture
     );
-
   } else if (removeProfilePicture) {
     updateAvatar(
       "profilePhotoPreview",
@@ -558,8 +540,6 @@ $("removeProfilePhoto").addEventListener("click", function() {
   );
 });
 
-// SAVE TRAINER PROFILE TO DATABASE
-
 $("profileForm").addEventListener("submit", async function(event) {
   event.preventDefault();
 
@@ -575,15 +555,9 @@ $("profileForm").addEventListener("submit", async function(event) {
     return;
   }
 
-  const profileData = {
-    name,
-    username,
-    phone
-  };
+  const profileData = { name, username, phone };
 
-  if (password) {
-    profileData.password = password;
-  }
+  if (password) profileData.password = password;
 
   if (removeProfilePicture) {
     profileData.profilePicture = "";
@@ -592,10 +566,7 @@ $("profileForm").addEventListener("submit", async function(event) {
   }
 
   const submitButton = this.querySelector('button[type="submit"]');
-
-  if (submitButton) {
-    submitButton.disabled = true;
-  }
+  if (submitButton) submitButton.disabled = true;
 
   try {
     const result = await apiRequest("/profile", "PUT", profileData);
@@ -625,11 +596,8 @@ $("profileForm").addEventListener("submit", async function(event) {
   } catch (error) {
     console.error("Profile Update Error:", error);
     showToast(error.message || "Profile update failed.");
-
   } finally {
-    if (submitButton) {
-      submitButton.disabled = false;
-    }
+    if (submitButton) submitButton.disabled = false;
   }
 });
 
@@ -710,18 +678,12 @@ document.querySelectorAll(".nav-link").forEach(button => {
 // DASHBOARD
 
 function renderDashboard() {
-  const students = studentsList();
+  const allStudents = data.users.filter(user => user.role === "student");
 
-  $("totalStudents").textContent =
-    data.users.filter(user => user.role === "student").length;
-
+  $("totalStudents").textContent = allStudents.length;
   $("totalNotices").textContent = data.notices.length;
 
   if (isTrainer()) {
-    const allStudents = data.users.filter(
-      user => user.role === "student"
-    );
-
     const totalPending = allStudents.reduce(
       (sum, student) =>
         sum + Math.max(
@@ -737,9 +699,7 @@ function renderDashboard() {
     const presentCount = Object.values(todayAttendance)
       .filter(status => status === "Present").length;
 
-    $("dashboardAttendance").textContent =
-      presentCount + " Present";
-
+    $("dashboardAttendance").textContent = presentCount + " Present";
     $("dashboardPending").textContent = money(totalPending);
 
   } else {
@@ -762,6 +722,49 @@ function renderDashboard() {
   $("dashboardNotices").innerHTML =
     notices.map(noticeHTML).join("") ||
     "<p>No notifications available.</p>";
+}
+
+// PAYMENT HISTORY HELPERS
+
+function studentHasPayment(studentId) {
+  return data.payments.some(payment =>
+    String(payment.student_id ?? payment.studentId) === String(studentId)
+  );
+}
+
+function paymentValue(payment, ...keys) {
+  for (const key of keys) {
+    if (payment[key] !== undefined && payment[key] !== null) {
+      return payment[key];
+    }
+  }
+  return "";
+}
+
+function paymentDate(payment) {
+  const value = paymentValue(
+    payment,
+    "created_at",
+    "payment_date",
+    "createdAt"
+  );
+
+  if (!value) return "—";
+
+  const date = new Date(value);
+
+  return Number.isNaN(date.getTime())
+    ? String(value)
+    : date.toLocaleDateString("en-IN");
+}
+
+function paymentReceiptNumber(payment) {
+  return paymentValue(
+    payment,
+    "receipt_number",
+    "receiptNumber",
+    "receipt_no"
+  ) || "—";
 }
 
 // STUDENT MANAGEMENT
@@ -795,9 +798,8 @@ function renderStudents() {
     button.addEventListener("click", function() {
       const id = this.dataset.edit;
 
-      const student = data.users.find(
-        user => String(user.id) === String(id) &&
-        user.role === "student"
+      const student = data.users.find(user =>
+        String(user.id) === String(id) && user.role === "student"
       );
 
       if (!student) return;
@@ -810,7 +812,15 @@ function renderStudents() {
       $("studentForm").elements.username.value = student.username || "";
       $("studentForm").elements.phone.value = student.phone || "";
       $("studentForm").elements.totalFees.value = student.totalFees || 0;
-      $("studentForm").elements.paidFees.value = student.paidFees || 0;
+
+      const hasPayment = studentHasPayment(student.id);
+      const totalFeesInput = $("studentForm").elements.totalFees;
+
+      totalFeesInput.disabled = hasPayment;
+
+      $("studentFeeHelp").textContent = hasPayment
+        ? "Fees are locked because this student has received a payment."
+        : "Total fees can be changed until the first payment is received.";
 
       $("studentDialogTitle").textContent = "Update Student";
       $("studentSubmitBtn").textContent = "Update Student";
@@ -823,12 +833,17 @@ function renderStudents() {
     button.addEventListener("click", async function() {
       const id = this.dataset.delete;
 
-      const student = data.users.find(
-        user => String(user.id) === String(id) &&
-        user.role === "student"
+      const student = data.users.find(user =>
+        String(user.id) === String(id) && user.role === "student"
       );
 
       if (!student) return;
+
+      if (studentHasPayment(student.id)) {
+        alert("This student has payment receipts. Student cannot be deleted because payment history must be preserved.");
+        return;
+      }
+
       if (!confirm(`Delete ${student.name}?`)) return;
 
       try {
@@ -836,7 +851,6 @@ function renderStudents() {
         await loadBackendData();
         renderAll();
         showToast("Student deleted successfully.");
-
       } catch (error) {
         alert(error.message || "Unable to delete student.");
         console.error("Delete Student Error:", error);
@@ -853,6 +867,10 @@ $("addStudentBtn").addEventListener("click", function() {
   editingStudentId = null;
   $("studentForm").reset();
 
+  $("studentForm").elements.totalFees.disabled = false;
+  $("studentFeeHelp").textContent =
+    "Total fees can be changed until the first payment is received.";
+
   $("studentDialogTitle").textContent = "Add New Student";
   $("studentSubmitBtn").textContent = "Save Student";
 
@@ -866,14 +884,21 @@ $("studentForm").addEventListener("submit", async function(event) {
 
   const form = new FormData(this);
 
-  const name = String(form.get("name")).trim();
-  const username = String(form.get("username")).trim().toLowerCase();
-  const password = String(form.get("password"));
-  const phone = String(form.get("phone")).trim();
-  const totalFees = Number(form.get("totalFees"));
-  const paidFees = Number(form.get("paidFees"));
-
+  const name = String(form.get("name") || "").trim();
+  const username = String(form.get("username") || "").trim().toLowerCase();
+  const password = String(form.get("password") || "");
+  const phone = String(form.get("phone") || "").trim();
   const isEditing = editingStudentId !== null;
+
+  const student = isEditing
+    ? data.users.find(user => String(user.id) === String(editingStudentId))
+    : null;
+
+  const hasPayment = student ? studentHasPayment(student.id) : false;
+
+  const totalFees = hasPayment
+    ? Number(student.totalFees || 0)
+    : Number(form.get("totalFees"));
 
   if (
     !name ||
@@ -881,10 +906,7 @@ $("studentForm").addEventListener("submit", async function(event) {
     (!isEditing && password.length < 8) ||
     (password && password.length < 8) ||
     !Number.isFinite(totalFees) ||
-    !Number.isFinite(paidFees) ||
-    totalFees < 0 ||
-    paidFees < 0 ||
-    paidFees > totalFees
+    totalFees < 0
   ) {
     alert("Please enter valid details. Password must be at least 8 characters when provided.");
     return;
@@ -894,8 +916,7 @@ $("studentForm").addEventListener("submit", async function(event) {
     name,
     username,
     phone,
-    totalFees,
-    paidFees
+    totalFees
   };
 
   if (password) {
@@ -909,7 +930,6 @@ $("studentForm").addEventListener("submit", async function(event) {
         "PUT",
         studentData
       );
-
     } else {
       await apiRequest("/students", "POST", studentData);
     }
@@ -932,6 +952,10 @@ $("studentForm").addEventListener("submit", async function(event) {
     alert(error.message || "Unable to save student.");
     console.error("Student Save Error:", error);
   }
+});
+
+$("studentDialog").addEventListener("close", function() {
+  $("studentForm").elements.totalFees.disabled = false;
 });
 
 // ATTENDANCE
@@ -1088,8 +1112,8 @@ function renderAttendance() {
 
       try {
         await apiRequest("/attendance", "POST", {
-          student_id: Number(studentId),
-          attendance_date: date,
+          studentId: Number(studentId),
+          date,
           status: status.toLowerCase()
         });
 
@@ -1125,7 +1149,9 @@ function renderFees() {
         <td>
           ${
             isTrainer()
-              ? `<button data-fee="${escapeHTML(student.id)}">Update</button>`
+              ? remaining > 0
+                ? `<button data-receive-payment="${escapeHTML(student.id)}">Receive Payment</button>`
+                : "Paid"
               : "—"
           }
         </td>
@@ -1133,54 +1159,432 @@ function renderFees() {
     `;
   }).join("");
 
-  document.querySelectorAll("[data-fee]").forEach(button => {
-    button.addEventListener("click", async function() {
+  document.querySelectorAll("[data-receive-payment]").forEach(button => {
+    button.addEventListener("click", function() {
       if (!isTrainer()) return;
 
-      const student = data.users.find(
-        user => String(user.id) === this.dataset.fee &&
+      const student = data.users.find(user =>
+        String(user.id) === String(this.dataset.receivePayment) &&
         user.role === "student"
       );
 
       if (!student) return;
 
-      const total = prompt("Enter total fees:", student.totalFees || 0);
-      if (total === null) return;
+      const remaining = Math.max(
+        0,
+        Number(student.totalFees || 0) - Number(student.paidFees || 0)
+      );
 
-      const paid = prompt("Enter fees paid:", student.paidFees || 0);
-      if (paid === null) return;
-
-      const totalNumber = Number(total);
-      const paidNumber = Number(paid);
-
-      if (
-        !Number.isFinite(totalNumber) ||
-        !Number.isFinite(paidNumber) ||
-        totalNumber < 0 ||
-        paidNumber < 0 ||
-        paidNumber > totalNumber
-      ) {
-        alert("Invalid fee amounts.");
+      if (remaining <= 0) {
+        showToast("This student's fees are already fully paid.");
         return;
       }
 
-      try {
-        await apiRequest(`/fees/${student.id}`, "PUT", {
-          totalFees: totalNumber,
-          paidFees: paidNumber
-        });
+      $("paymentForm").reset();
+      $("paymentStudentId").value = student.id;
+      $("paymentStudentName").textContent = student.name;
+      $("paymentBalance").textContent = "Remaining Balance: " + money(remaining);
+      $("paymentAmount").max = remaining;
+      $("paymentAmount").value = "";
 
-        await loadBackendData();
-        renderAll();
+      $("paymentDialog").showModal();
+    });
+  });
 
-        showToast("Fees updated successfully.");
+  renderReceipts();
+}
 
-      } catch (error) {
-        alert(error.message || "Fees update failed.");
-        console.error("Fees Error:", error);
+// RECEIVE PAYMENT
+
+// RECEIVE PAYMENT
+
+$("paymentForm").addEventListener("submit", async function(event) {
+  event.preventDefault();
+
+  if (!isTrainer()) return;
+
+  const studentId = Number($("paymentStudentId").value);
+  const amount = Number($("paymentAmount").value);
+  const selectedMode = $("paymentMode").value;
+  const mode = selectedMode.toLowerCase();
+
+  const student = data.users.find(user =>
+    String(user.id) === String(studentId) &&
+    user.role === "student"
+  );
+
+  if (!student) {
+    showToast("Student not found.");
+    return;
+  }
+
+  const remaining = Math.max(
+    0,
+    Number(student.totalFees || 0) -
+    Number(student.paidFees || 0)
+  );
+
+  if (
+    !Number.isFinite(amount) ||
+    amount <= 0 ||
+    amount > remaining ||
+    !["cash", "upi"].includes(mode)
+  ) {
+    showToast("Enter a valid payment amount.");
+    return;
+  }
+
+  const submitButton = $("paymentSubmitBtn");
+  submitButton.disabled = true;
+  submitButton.textContent = "Processing...";
+
+  // Open window during the user click so the browser
+  // is less likely to block the receipt popup.
+  const printWindow = window.open("", "_blank");
+
+  try {
+    await apiRequest("/payments", "POST", {
+      studentId,
+      amount,
+      mode: mode === "cash" ? "Cash" : "UPI"
+    });
+
+    $("paymentDialog").close();
+
+    await loadBackendData();
+    renderAll();
+
+    const matchingPayments = data.payments
+      .filter(payment =>
+        String(payment.student_id ?? payment.studentId) === String(studentId) &&
+        Number(payment.amount ?? payment.payment_amount) === amount
+      )
+      .sort((a, b) =>
+        new Date(b.created_at || b.createdAt || 0) -
+        new Date(a.created_at || a.createdAt || 0)
+      );
+
+    if (matchingPayments.length) {
+      if (printWindow && !printWindow.closed) {
+        downloadReceipt(matchingPayments[0], printWindow);
+      } else {
+        showToast("Payment received. Receipt is available in Payment History.");
+      }
+    } else {
+      if (printWindow && !printWindow.closed) {
+        printWindow.close();
+      }
+
+      showToast("Payment received. Check Payment History for the receipt.");
+    }
+
+  } catch (error) {
+    if (printWindow && !printWindow.closed) {
+      printWindow.close();
+    }
+
+    console.error("Payment Error:", error);
+    alert(error.message || "Payment could not be saved.");
+
+  } finally {
+    submitButton.disabled = false;
+    submitButton.textContent = "Receive Payment";
+  }
+});
+
+// PAYMENT RECEIPTS
+
+function renderReceipts() {
+  const receipts = [...(data.payments || [])].reverse();
+
+  if (!receipts.length) {
+    $("receiptsList").innerHTML = `
+      <tr><td colspan="6">No payment receipts available.</td></tr>
+    `;
+    return;
+  }
+
+  $("receiptsList").innerHTML = receipts.map(payment => {
+    const receiptNo = paymentReceiptNumber(payment);
+    const studentName = paymentValue(
+      payment,
+      "student_name",
+      "full_name",
+      "studentName"
+    ) || "Student";
+
+    const amount = paymentValue(payment, "amount", "payment_amount");
+    const mode = String(paymentValue(payment, "mode", "payment_mode") || "—")
+      .toUpperCase();
+
+    return `
+      <tr>
+        <td>${escapeHTML(receiptNo)}</td>
+        <td>${escapeHTML(studentName)}</td>
+        <td>${escapeHTML(paymentDate(payment))}</td>
+        <td>${money(amount)}</td>
+        <td>${escapeHTML(mode)}</td>
+        <td>
+          <button type="button" data-print-receipt="${escapeHTML(receiptNo)}">
+            Download PDF
+          </button>
+        </td>
+      </tr>
+    `;
+  }).join("");
+
+  document.querySelectorAll("[data-print-receipt]").forEach(button => {
+    button.addEventListener("click", function() {
+      const receipt = data.payments.find(payment =>
+        String(paymentReceiptNumber(payment)) === String(this.dataset.printReceipt)
+      );
+
+      if (receipt) {
+        downloadReceipt(receipt);
       }
     });
   });
+}
+
+function downloadReceipt(payment, existingWindow = null) {
+  const receiptNo = paymentReceiptNumber(payment);
+  const studentName = paymentValue(
+    payment,
+    "student_name",
+    "full_name",
+    "studentName"
+  ) || "Student";
+
+  const date = paymentDate(payment);
+  const amount = Number(paymentValue(payment, "amount", "payment_amount") || 0);
+  const mode = String(paymentValue(payment, "mode", "payment_mode") || "—").toUpperCase();
+
+  const totalFees = Number(paymentValue(
+    payment,
+    "total_fees",
+    "totalFees"
+  ) || 0);
+
+  const previousPaid = Number(paymentValue(
+    payment,
+    "previous_paid",
+    "previousPaid"
+  ) || 0);
+
+  const remaining = Number(paymentValue(
+    payment,
+    "balance_after",
+    "balanceAfter",
+    "remaining_balance"
+  ) || 0);
+
+  const newPaid = previousPaid + amount;
+
+  const printWindow = existingWindow || window.open("", "_blank");
+
+if (!printWindow) {
+  alert("Please allow pop-ups to print or save the receipt.");
+  return;
+}
+
+  const receiptHTML = `
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <title>Fee Receipt - ${escapeHTML(receiptNo)}</title>
+
+      <style>
+        body {
+          font-family: Arial, sans-serif;
+          background: #f4f4f4;
+          padding: 25px;
+          color: #222;
+        }
+
+        .receipt {
+          max-width: 650px;
+          margin: 20px auto;
+          background: white;
+          padding: 30px;
+          border: 1px solid #ddd;
+        }
+
+        .header {
+          text-align: center;
+          border-bottom: 2px solid #6c4ce4;
+          padding-bottom: 15px;
+          margin-bottom: 20px;
+        }
+
+        .header h1 {
+          margin: 0 0 8px;
+          color: #6c4ce4;
+        }
+
+        .header p {
+          margin: 4px;
+        }
+
+        .receipt-number {
+          text-align: right;
+          font-weight: bold;
+          margin-bottom: 20px;
+        }
+
+        table {
+          width: 100%;
+          border-collapse: collapse;
+        }
+
+        td {
+          padding: 12px 8px;
+          border-bottom: 1px solid #ddd;
+        }
+
+        td:last-child {
+          text-align: right;
+          font-weight: bold;
+        }
+
+        .amount {
+          margin-top: 20px;
+          padding: 18px;
+          background: #f1edff;
+          text-align: center;
+          border-radius: 8px;
+        }
+
+        .amount h2 {
+          color: #6c4ce4;
+          margin: 5px 0;
+        }
+
+        .footer {
+          margin-top: 35px;
+          text-align: center;
+          font-size: 13px;
+          color: #555;
+        }
+
+        .signature {
+          margin-top: 45px;
+          display: flex;
+          justify-content: space-between;
+        }
+
+        .signature span {
+          border-top: 1px solid #555;
+          padding-top: 8px;
+          width: 180px;
+          text-align: center;
+        }
+
+        .print-button {
+          display: block;
+          margin: 20px auto;
+          padding: 12px 25px;
+          border: 0;
+          border-radius: 6px;
+          background: #6c4ce4;
+          color: white;
+          font-size: 15px;
+          cursor: pointer;
+        }
+
+        @media print {
+          body {
+            background: white;
+            padding: 0;
+          }
+
+          .receipt {
+            margin: 0 auto;
+            border: none;
+          }
+
+          .print-button {
+            display: none;
+          }
+        }
+      </style>
+    </head>
+
+    <body>
+      <button class="print-button" onclick="window.print()">
+        Print / Save as PDF
+      </button>
+
+      <div class="receipt">
+        <div class="header">
+          <h1>Maihar Physical Academy</h1>
+          <p>Student Fee Payment Receipt</p>
+          <p>Dream • Prepare • Achieve</p>
+        </div>
+
+        <div class="receipt-number">
+          Receipt No: ${escapeHTML(receiptNo)}
+        </div>
+
+        <table>
+          <tr>
+            <td>Student Name</td>
+            <td>${escapeHTML(studentName)}</td>
+          </tr>
+          <tr>
+            <td>Payment Date</td>
+            <td>${escapeHTML(date)}</td>
+          </tr>
+          <tr>
+            <td>Payment Mode</td>
+            <td>${escapeHTML(mode)}</td>
+          </tr>
+          <tr>
+            <td>Total Fees</td>
+            <td>${money(totalFees)}</td>
+          </tr>
+          <tr>
+            <td>Previously Paid</td>
+            <td>${money(previousPaid)}</td>
+          </tr>
+          <tr>
+            <td>Current Payment</td>
+            <td>${money(amount)}</td>
+          </tr>
+          <tr>
+            <td>Total Paid After Payment</td>
+            <td>${money(newPaid)}</td>
+          </tr>
+          <tr>
+            <td>Remaining Balance</td>
+            <td>${money(remaining)}</td>
+          </tr>
+        </table>
+
+        <div class="amount">
+          <p>Amount Received</p>
+          <h2>${money(amount)}</h2>
+        </div>
+
+        <div class="signature">
+          <span>Student Signature</span>
+          <span>Authorized Signature</span>
+        </div>
+
+        <div class="footer">
+          <p>Thank you for your payment.</p>
+          <p>Maihar Physical Academy</p>
+          <p>This is a computer-generated receipt.</p>
+        </div>
+      </div>
+    </body>
+    </html>
+  `;
+
+  printWindow.document.open();
+  printWindow.document.write(receiptHTML);
+  printWindow.document.close();
 }
 
 // NOTIFICATIONS
@@ -1268,7 +1672,7 @@ function renderAll() {
   $("year").textContent = new Date().getFullYear();
 }
 
-// RESTORE LOGIN SESSION AFTER PAGE REFRESH
+// RESTORE LOGIN SESSION
 
 async function restoreSession() {
   if (!authToken) return;
@@ -1291,14 +1695,10 @@ async function restoreSession() {
 
     $("loginPage").classList.add("hidden");
     $("app").classList.remove("hidden");
+
     closeMobileMenu();
-
     renderProfile();
-
-    document.querySelectorAll(".trainer-only").forEach(element => {
-      element.classList.toggle("hidden", !isTrainer());
-    });
-
+    applyRoleVisibility();
     closeProfileActions();
 
     $("attendanceDate").value = today();

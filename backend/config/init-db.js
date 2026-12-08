@@ -13,9 +13,7 @@ async function addColumnIfMissing(table, column, definition) {
     );
 
     if (rows.length === 0) {
-        await db.query(
-            `ALTER TABLE \`${table}\` ADD COLUMN \`${column}\` ${definition}`
-        );
+        await db.query(`ALTER TABLE \`${table}\` ADD COLUMN \`${column}\` ${definition}`);
         console.log(`Added column: ${table}.${column}`);
     }
 }
@@ -32,15 +30,12 @@ async function addIndexIfMissing(table, indexName, definition) {
     );
 
     if (rows.length === 0) {
-        await db.query(
-            `ALTER TABLE \`${table}\` ADD ${definition}`
-        );
+        await db.query(`ALTER TABLE \`${table}\` ADD ${definition}`);
         console.log(`Added index: ${indexName}`);
     }
 }
 
 async function initDatabase() {
-
     // USERS TABLE
     await db.query(`
         CREATE TABLE IF NOT EXISTS users (
@@ -60,34 +55,13 @@ async function initDatabase() {
         )
     `);
 
-    // Update existing users table safely
-    await addColumnIfMissing(
-        "users", "username", "VARCHAR(100) NULL"
-    );
+    await addColumnIfMissing("users", "username", "VARCHAR(100) NULL");
+    await addColumnIfMissing("users", "total_fees", "DECIMAL(10,2) NOT NULL DEFAULT 0");
+    await addColumnIfMissing("users", "paid_fees", "DECIMAL(10,2) NOT NULL DEFAULT 0");
+    await addColumnIfMissing("users", "profile_picture", "MEDIUMTEXT NULL");
 
-    await addColumnIfMissing(
-        "users", "total_fees", "DECIMAL(10,2) NOT NULL DEFAULT 0"
-    );
-
-    await addColumnIfMissing(
-        "users", "paid_fees", "DECIMAL(10,2) NOT NULL DEFAULT 0"
-    );
-
-    await addColumnIfMissing(
-        "users", "profile_picture", "MEDIUMTEXT NULL"
-    );
-
-    // Allow accounts without email; username will be used for login
-    await db.query(`
-        ALTER TABLE users
-        MODIFY COLUMN email VARCHAR(150) NULL
-    `);
-
-    await addIndexIfMissing(
-        "users",
-        "unique_username",
-        "UNIQUE INDEX unique_username (username)"
-    );
+    await db.query(`ALTER TABLE users MODIFY COLUMN email VARCHAR(150) NULL`);
+    await addIndexIfMissing("users", "unique_username", "UNIQUE INDEX unique_username (username)");
 
     // ATTENDANCE TABLE
     await db.query(`
@@ -99,15 +73,9 @@ async function initDatabase() {
             status ENUM('present', 'absent') NOT NULL,
             remarks VARCHAR(255),
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-
-            UNIQUE KEY unique_student_date
-            (student_id, attendance_date),
-
-            FOREIGN KEY (student_id)
-            REFERENCES users(id),
-
-            FOREIGN KEY (trainer_id)
-            REFERENCES users(id)
+            UNIQUE KEY unique_student_date (student_id, attendance_date),
+            FOREIGN KEY (student_id) REFERENCES users(id),
+            FOREIGN KEY (trainer_id) REFERENCES users(id)
         )
     `);
 
@@ -119,10 +87,27 @@ async function initDatabase() {
             body TEXT NOT NULL,
             trainer_id INT,
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (trainer_id) REFERENCES users(id) ON DELETE SET NULL
+        )
+    `);
 
-            FOREIGN KEY (trainer_id)
-            REFERENCES users(id)
-            ON DELETE SET NULL
+    // PERMANENT PAYMENT / RECEIPT HISTORY
+    await db.query(`
+        CREATE TABLE IF NOT EXISTS fee_payments (
+            id BIGINT AUTO_INCREMENT PRIMARY KEY,
+            receipt_number VARCHAR(60) NOT NULL UNIQUE,
+            student_id INT NOT NULL,
+            trainer_id INT NOT NULL,
+            amount DECIMAL(10,2) NOT NULL,
+            payment_mode ENUM('cash', 'upi') NOT NULL,
+            total_fees DECIMAL(10,2) NOT NULL,
+            previous_paid DECIMAL(10,2) NOT NULL,
+            balance_after DECIMAL(10,2) NOT NULL,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            INDEX idx_fee_payments_student (student_id),
+            INDEX idx_fee_payments_created (created_at),
+            CONSTRAINT fk_fee_payments_student FOREIGN KEY (student_id) REFERENCES users(id) ON DELETE RESTRICT,
+            CONSTRAINT fk_fee_payments_trainer FOREIGN KEY (trainer_id) REFERENCES users(id) ON DELETE RESTRICT
         )
     `);
 

@@ -1,6 +1,7 @@
 
 const express = require("express");
 const bcrypt = require("bcrypt");
+const crypto = require("crypto");
 const db = require("../config/db");
 const { verifyToken, trainerOnly } = require("../middleware/auth");
 
@@ -89,8 +90,6 @@ router.put("/profile", trainerOnly, async (req, res) => {
             trainerPhone || null
         ];
 
-        // Only update photo when a new photo or removal is submitted.
-        // If profilePicture is omitted, old photo remains unchanged.
         if (
             Object.prototype.hasOwnProperty.call(req.body, "profilePicture")
         ) {
@@ -109,7 +108,6 @@ router.put("/profile", trainerOnly, async (req, res) => {
 
         await db.query(sql, params);
 
-        // Check trainer account and get updated details
         const [rows] = await db.query(
             `SELECT id, full_name, username, email, phone, role,
                     course, batch, total_fees, paid_fees, profile_picture
@@ -200,18 +198,19 @@ router.post("/students", trainerOnly, async (req, res) => {
         }
 
         const total = Number(totalFees || 0);
-        const paid = Number(paidFees || 0);
+        const paid = 0;
 
-        if (
-            !Number.isFinite(total) ||
-            !Number.isFinite(paid) ||
-            total < 0 ||
-            paid < 0 ||
-            paid > total
-        ) {
+        if (!Number.isFinite(total) || total < 0) {
             return res.status(400).json({
                 success: false,
-                message: "Please enter valid fee amounts"
+                message: "Please enter a valid total fee amount"
+            });
+        }
+
+        if (Number(paidFees || 0) !== 0) {
+            return res.status(400).json({
+                success: false,
+                message: "Use Receive Payment to record fees and generate a receipt"
             });
         }
 
@@ -261,8 +260,7 @@ router.post("/students", trainerOnly, async (req, res) => {
         });
     }
 });
-
-
+   
 // UPDATE STUDENT DETAILS
 router.put("/students/:id", trainerOnly, async (req, res) => {
     try {
@@ -345,24 +343,29 @@ router.put("/students/:id", trainerOnly, async (req, res) => {
             });
         }
 
-        const total = totalFees === undefined
-            ? Number(old.total_fees)
-            : Number(totalFees);
+        const oldTotal = Number(old.total_fees || 0);
+        const oldPaid = Number(old.paid_fees || 0);
 
-        const paid = paidFees === undefined
-            ? Number(old.paid_fees)
-            : Number(paidFees);
+        if (paidFees !== undefined && Number(paidFees) !== oldPaid) {
+            return res.status(403).json({
+                success: false,
+                message: "Paid fees cannot be edited. Use Receive Payment instead."
+            });
+        }
 
-        if (
-            !Number.isFinite(total) ||
-            !Number.isFinite(paid) ||
-            total < 0 ||
-            paid < 0 ||
-            paid > total
-        ) {
+        const total = totalFees === undefined ? oldTotal : Number(totalFees);
+
+        if (!Number.isFinite(total) || total < 0 || total < oldPaid) {
             return res.status(400).json({
                 success: false,
-                message: "Please enter valid fee amounts"
+                message: "Please enter a valid total fee amount"
+            });
+        }
+
+        if (oldPaid > 0 && total !== oldTotal) {
+            return res.status(403).json({
+                success: false,
+                message: "Total fees are locked after the first payment"
             });
         }
 
@@ -391,7 +394,6 @@ router.put("/students/:id", trainerOnly, async (req, res) => {
              phone = ?,
              password_hash = ?,
              total_fees = ?,
-             paid_fees = ?,
              course = ?,
              batch = ?
              WHERE id = ? AND role = 'student'`,
@@ -401,7 +403,6 @@ router.put("/students/:id", trainerOnly, async (req, res) => {
                 studentPhone,
                 passwordHash,
                 total,
-                paid,
                 studentCourse,
                 studentBatch,
                 studentId
@@ -447,6 +448,20 @@ router.delete("/students/:id", trainerOnly, async (req, res) => {
             });
         }
 
+        const [paymentRows] = await connection.query(
+            "SELECT COUNT(*) AS payment_count FROM fee_payments WHERE student_id = ?",
+            [studentId]
+        );
+
+        if (Number(paymentRows[0].payment_count) > 0) {
+            await connection.rollback();
+
+            return res.status(409).json({
+                success: false,
+                message: "This student has payment receipts. The student cannot be deleted so the receipt history remains safe."
+            });
+        }
+
         await connection.query(
             "DELETE FROM attendance WHERE student_id = ?",
             [studentId]
@@ -477,6 +492,7 @@ router.delete("/students/:id", trainerOnly, async (req, res) => {
         connection.release();
     }
 });
+
 
 // GET ATTENDANCE
 router.get("/attendance", async (req, res) => {
@@ -541,32 +557,26 @@ router.get("/attendance", async (req, res) => {
     }
 });
 
-// MARK / UPDATE ATTENDANCE
+
+// MARK ATTENDANCE
 router.post("/attendance", trainerOnly, async (req, res) => {
     try {
-        const {
-            student_id,
-            attendance_date,
-            status,
-            remarks
-        } = req.body;
-
-        const normalizedStatus = String(status || "").toLowerCase();
+        const { studentId, date, status, remarks } = req.body;
 
         if (
-            !student_id ||
-            !attendance_date ||
-            !["present", "absent"].includes(normalizedStatus)
+            !studentId ||
+            !date ||
+            !["present", "absent"].includes(status)
         ) {
             return res.status(400).json({
                 success: false,
-                message: "Student, date and valid attendance status are required"
+                message: "Invalid attendance details"
             });
         }
 
         const [students] = await db.query(
             "SELECT id FROM users WHERE id = ? AND role = 'student'",
-            [student_id]
+            [studentId]
         );
 
         if (!students.length) {
@@ -581,14 +591,14 @@ router.post("/attendance", trainerOnly, async (req, res) => {
              (student_id, trainer_id, attendance_date, status, remarks)
              VALUES (?, ?, ?, ?, ?)
              ON DUPLICATE KEY UPDATE
-             trainer_id = VALUES(trainer_id),
              status = VALUES(status),
-             remarks = VALUES(remarks)`,
+             remarks = VALUES(remarks),
+             trainer_id = VALUES(trainer_id)`,
             [
-                student_id,
+                studentId,
                 req.user.id,
-                attendance_date,
-                normalizedStatus,
+                date,
+                status,
                 remarks || null
             ]
         );
@@ -608,54 +618,6 @@ router.post("/attendance", trainerOnly, async (req, res) => {
     }
 });
 
-// UPDATE FEES
-router.put("/fees/:id", trainerOnly, async (req, res) => {
-    try {
-        const studentId = Number(req.params.id);
-        const total = Number(req.body.totalFees);
-        const paid = Number(req.body.paidFees);
-
-        if (
-            !Number.isFinite(total) ||
-            !Number.isFinite(paid) ||
-            total < 0 ||
-            paid < 0 ||
-            paid > total
-        ) {
-            return res.status(400).json({
-                success: false,
-                message: "Please enter valid fee amounts"
-            });
-        }
-
-        const [result] = await db.query(
-            `UPDATE users
-             SET total_fees = ?, paid_fees = ?
-             WHERE id = ? AND role = 'student'`,
-            [total, paid, studentId]
-        );
-
-        if (!result.affectedRows) {
-            return res.status(404).json({
-                success: false,
-                message: "Student not found"
-            });
-        }
-
-        res.json({
-            success: true,
-            message: "Fees updated successfully"
-        });
-
-    } catch (error) {
-        console.error(error);
-
-        res.status(500).json({
-            success: false,
-            message: "Could not update fees"
-        });
-    }
-});
 
 // GET NOTICES
 router.get("/notices", async (req, res) => {
@@ -683,6 +645,7 @@ router.get("/notices", async (req, res) => {
     }
 });
 
+
 // ADD NOTICE
 router.post("/notices", trainerOnly, async (req, res) => {
     try {
@@ -691,7 +654,7 @@ router.post("/notices", trainerOnly, async (req, res) => {
         if (!title || !body) {
             return res.status(400).json({
                 success: false,
-                message: "Notice title and message are required"
+                message: "Title and message are required"
             });
         }
 
@@ -702,7 +665,7 @@ router.post("/notices", trainerOnly, async (req, res) => {
 
         res.status(201).json({
             success: true,
-            message: "Notice published successfully",
+            message: "Notice added successfully",
             noticeId: result.insertId
         });
 
@@ -711,25 +674,19 @@ router.post("/notices", trainerOnly, async (req, res) => {
 
         res.status(500).json({
             success: false,
-            message: "Could not publish notice"
+            message: "Could not add notice"
         });
     }
 });
 
+
 // DELETE NOTICE
 router.delete("/notices/:id", trainerOnly, async (req, res) => {
     try {
-        const [result] = await db.query(
+        await db.query(
             "DELETE FROM notices WHERE id = ?",
             [req.params.id]
         );
-
-        if (!result.affectedRows) {
-            return res.status(404).json({
-                success: false,
-                message: "Notice not found"
-            });
-        }
 
         res.json({
             success: true,
@@ -746,4 +703,217 @@ router.delete("/notices/:id", trainerOnly, async (req, res) => {
     }
 });
 
+
+// UPDATE FEES
+router.put("/fees/:id", trainerOnly, async (req, res) => {
+    try {
+        const studentId = Number(req.params.id);
+        const total = Number(req.body.totalFees);
+
+        if (
+            !Number.isInteger(studentId) ||
+            studentId <= 0 ||
+            !Number.isFinite(total) ||
+            total < 0
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid fee details"
+            });
+        }
+
+        const [result] = await db.query(
+            `UPDATE users
+             SET total_fees = ?
+             WHERE id = ?
+             AND role = 'student'
+             AND paid_fees = 0`,
+            [total, studentId]
+        );
+
+        if (!result.affectedRows) {
+            return res.status(403).json({
+                success: false,
+                message: "Fees cannot be changed after the first payment, or student was not found"
+            });
+        }
+
+        res.json({
+            success: true,
+            message: "Total fees updated successfully"
+        });
+
+    } catch (error) {
+        console.error(error);
+
+        res.status(500).json({
+            success: false,
+            message: "Could not update fees"
+        });
+    }
+});
+
+
+// RECEIVE PAYMENT AND CREATE PERMANENT RECEIPT
+router.post("/payments", trainerOnly, async (req, res) => {
+    const connection = await db.getConnection();
+
+    try {
+        const studentId = Number(req.body.studentId);
+        const amount = Number(req.body.amount);
+        const paymentMode = String(req.body.paymentMode || "").toLowerCase();
+
+        if (
+            !Number.isInteger(studentId) ||
+            studentId <= 0 ||
+            !Number.isFinite(amount) ||
+            amount <= 0 ||
+            !["cash", "upi"].includes(paymentMode)
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Enter a valid payment amount and choose Cash or UPI"
+            });
+        }
+
+        await connection.beginTransaction();
+
+        const [students] = await connection.query(
+            `SELECT id, full_name, total_fees, paid_fees
+             FROM users
+             WHERE id = ? AND role = 'student'
+             FOR UPDATE`,
+            [studentId]
+        );
+
+        if (!students.length) {
+            await connection.rollback();
+
+            return res.status(404).json({
+                success: false,
+                message: "Student not found"
+            });
+        }
+
+        const student = students[0];
+        const totalFees = Number(student.total_fees || 0);
+        const previousPaid = Number(student.paid_fees || 0);
+        const remaining = Math.max(0, totalFees - previousPaid);
+
+        if (amount > remaining) {
+            await connection.rollback();
+
+            return res.status(400).json({
+                success: false,
+                message: `Payment cannot exceed remaining balance of ₹${remaining.toFixed(2)}`
+            });
+        }
+
+        const newPaid = Number((previousPaid + amount).toFixed(2));
+        const balanceAfter = Number((totalFees - newPaid).toFixed(2));
+
+        const receiptNumber =
+            `MPA-${Date.now()}-${crypto.randomBytes(3).toString("hex").toUpperCase()}`;
+
+        const [insertResult] = await connection.query(
+            `INSERT INTO fee_payments
+             (receipt_number, student_id, trainer_id, amount,
+              payment_mode, total_fees, previous_paid, balance_after)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+            [
+                receiptNumber,
+                studentId,
+                req.user.id,
+                amount,
+                paymentMode,
+                totalFees,
+                previousPaid,
+                balanceAfter
+            ]
+        );
+
+        await connection.query(
+            `UPDATE users
+             SET paid_fees = ?
+             WHERE id = ? AND role = 'student'`,
+            [newPaid, studentId]
+        );
+
+        await connection.commit();
+
+        res.status(201).json({
+            success: true,
+            message: "Payment recorded and receipt generated successfully",
+            paymentId: insertResult.insertId,
+            receiptNumber
+        });
+
+    } catch (error) {
+        await connection.rollback();
+
+        console.error("Receive Payment Error:", error);
+
+        res.status(500).json({
+            success: false,
+            message: "Could not record payment"
+        });
+
+    } finally {
+        connection.release();
+    }
+});
+
+
+// GET PAYMENT RECEIPTS
+// Trainer sees all receipts; student sees only their own receipts.
+router.get("/payments", async (req, res) => {
+    try {
+        let sql = `
+            SELECT
+                p.id,
+                p.receipt_number,
+                p.student_id,
+                p.trainer_id,
+                p.amount,
+                p.payment_mode,
+                p.total_fees,
+                p.previous_paid,
+                p.balance_after,
+                p.created_at,
+                s.full_name AS student_name,
+                s.username AS student_username,
+                t.full_name AS trainer_name
+            FROM fee_payments p
+            JOIN users s ON s.id = p.student_id
+            LEFT JOIN users t ON t.id = p.trainer_id
+        `;
+
+        const params = [];
+
+        if (req.user.role === "student") {
+            sql += " WHERE p.student_id = ?";
+            params.push(req.user.id);
+        }
+
+        sql += " ORDER BY p.created_at DESC, p.id DESC";
+
+        const [payments] = await db.query(sql, params);
+
+        res.json({
+            success: true,
+            payments
+        });
+
+    } catch (error) {
+        console.error("Load Payment Receipts Error:", error);
+
+        res.status(500).json({
+            success: false,
+            message: "Could not load payment receipts"
+        });
+    }
+});
+
+
+// EXPORT ROUTER
 module.exports = router;
