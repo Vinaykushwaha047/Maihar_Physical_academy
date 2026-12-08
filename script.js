@@ -1,17 +1,16 @@
-
 const STORAGE_KEY = "maihar_academy_data";
 
 const defaultData = {
   users: [],
   attendance: {},
   notices: [],
-  payments: []
+  payments: [],
 };
 
 let data = loadData();
 let currentUser = null;
 
-const $ = id => document.getElementById(id);
+const $ = (id) => document.getElementById(id);
 
 function loadData() {
   try {
@@ -31,9 +30,10 @@ function isTrainer() {
 }
 
 function studentsList() {
-  return data.users.filter(user =>
-    user.role === "student" &&
-    (isTrainer() || String(user.id) === String(currentUser.id))
+  return data.users.filter(
+    (user) =>
+      user.role === "student" &&
+      (isTrainer() || String(user.id) === String(currentUser.id)),
   );
 }
 
@@ -42,13 +42,17 @@ function money(amount) {
 }
 
 function escapeHTML(value) {
-  return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  })[char]);
+  return String(value ?? "").replace(
+    /[&<>"']/g,
+    (char) =>
+      ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;",
+      }[char]),
+  );
 }
 
 function showToast(message) {
@@ -74,7 +78,7 @@ function updateAvatar(imageId, initialsId, name, picture) {
     return;
   }
 
-  image.onerror = function() {
+  image.onerror = function () {
     image.hidden = true;
     initials.hidden = false;
   };
@@ -94,7 +98,7 @@ function renderProfile() {
     "profilePhoto",
     "profileInitials",
     currentUser.name,
-    currentUser.profilePicture
+    currentUser.profilePicture,
   );
 }
 
@@ -108,8 +112,8 @@ async function apiRequest(path, method = "GET", body = null) {
     method,
     headers: {
       "Content-Type": "application/json",
-      "Authorization": `Bearer ${authToken}`
-    }
+      Authorization: `Bearer ${authToken}`,
+    },
   };
 
   if (body !== null) {
@@ -139,7 +143,8 @@ let liveSyncTimer = null;
 let liveSyncInProgress = false;
 
 async function refreshLiveData() {
-  if (!authToken || !currentUser || document.hidden || liveSyncInProgress) return;
+  if (!authToken || !currentUser || document.hidden || liveSyncInProgress)
+    return;
   if (document.querySelector("dialog[open]")) return;
 
   liveSyncInProgress = true;
@@ -174,7 +179,7 @@ function startLiveSync() {
   liveSyncTimer = setInterval(refreshLiveData, 10000);
 }
 
-document.addEventListener("visibilitychange", function() {
+document.addEventListener("visibilitychange", function () {
   if (document.hidden) {
     stopLiveSync();
   } else if (authToken && currentUser) {
@@ -200,12 +205,10 @@ async function loadBackendData() {
   const noticesResult = await apiRequest("/notices");
   const paymentsResult = await apiRequest("/payments");
 
-  const studentsResult = isTrainer()
-    ? await apiRequest("/students")
-    : null;
+  const studentsResult = isTrainer() ? await apiRequest("/students") : null;
 
   const users = isTrainer()
-    ? studentsResult.students.map(student => ({
+    ? studentsResult.students.map((student) => ({
         id: student.id,
         name: student.full_name,
         username: student.username,
@@ -214,17 +217,19 @@ async function loadBackendData() {
         batch: student.batch || "",
         totalFees: Number(student.total_fees || 0),
         paidFees: Number(student.paid_fees || 0),
-        role: "student"
+        role: "student",
       }))
-    : [{
-        id: profile.user.id,
-        name: profile.user.full_name,
-        username: profile.user.username,
-        phone: profile.user.phone || "",
-        totalFees: Number(profile.user.total_fees || 0),
-        paidFees: Number(profile.user.paid_fees || 0),
-        role: "student"
-      }];
+    : [
+        {
+          id: profile.user.id,
+          name: profile.user.full_name,
+          username: profile.user.username,
+          phone: profile.user.phone || "",
+          totalFees: Number(profile.user.total_fees || 0),
+          paidFees: Number(profile.user.paid_fees || 0),
+          role: "student",
+        },
+      ];
 
   data.users = users;
 
@@ -234,7 +239,7 @@ async function loadBackendData() {
 
   data.attendance = {};
 
-  (attendanceResult.attendance || []).forEach(record => {
+  (attendanceResult.attendance || []).forEach((record) => {
     const date = String(record.attendance_date).slice(0, 10);
 
     if (!data.attendance[date]) {
@@ -246,12 +251,12 @@ async function loadBackendData() {
       record.status.slice(1).toLowerCase();
   });
 
-  data.notices = (noticesResult.notices || []).map(notice => ({
+  data.notices = (noticesResult.notices || []).map((notice) => ({
     id: notice.id,
     title: notice.title,
     body: notice.body,
     date: new Date(notice.created_at).toLocaleDateString("en-IN"),
-    by: notice.trainer_name || "Academy Trainer"
+    by: notice.trainer_name || "Academy Trainer",
   }));
 
   data.payments = paymentsResult.payments || [];
@@ -259,7 +264,7 @@ async function loadBackendData() {
 
 // LOGIN
 
-$("loginForm").addEventListener("submit", async function(event) {
+$("loginForm").addEventListener("submit", async function (event) {
   event.preventDefault();
 
   const loginButton = $("loginButton");
@@ -280,9 +285,9 @@ $("loginForm").addEventListener("submit", async function(event) {
     const response = await fetch(`${API_URL}/api/auth/login`, {
       method: "POST",
       headers: {
-        "Content-Type": "application/json"
+        "Content-Type": "application/json",
       },
-      body: JSON.stringify({ username, password })
+      body: JSON.stringify({ username, password }),
     });
 
     const result = await response.json();
@@ -304,7 +309,7 @@ $("loginForm").addEventListener("submit", async function(event) {
       role: result.user.role,
       profilePicture: result.user.profile_picture || "",
       totalFees: Number(result.user.total_fees || 0),
-      paidFees: Number(result.user.paid_fees || 0)
+      paidFees: Number(result.user.paid_fees || 0),
     };
 
     await loadBackendData();
@@ -323,11 +328,9 @@ $("loginForm").addEventListener("submit", async function(event) {
     showPage("dashboard");
     renderAll();
     startLiveSync();
-
   } catch (error) {
     console.error("Login Error:", error);
-    $("loginError").textContent =
-      error.message || "Backend connection failed.";
+    $("loginError").textContent = error.message || "Backend connection failed.";
   } finally {
     loginButton.disabled = false;
     loginButton.classList.remove("loading");
@@ -340,22 +343,20 @@ $("loginForm").addEventListener("submit", async function(event) {
 function today() {
   const date = new Date();
 
-  const localDate = new Date(
-    date.getTime() - date.getTimezoneOffset() * 60000
-  );
+  const localDate = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
 
   return localDate.toISOString().slice(0, 10);
 }
 
 function applyRoleVisibility() {
-  document.querySelectorAll(".trainer-only").forEach(element => {
+  document.querySelectorAll(".trainer-only").forEach((element) => {
     element.classList.toggle("hidden", !isTrainer());
   });
 }
 
 // LOGOUT
 
-$("logoutBtn").addEventListener("click", function() {
+$("logoutBtn").addEventListener("click", function () {
   closeMobileMenu();
   closeProfileActions();
   stopLiveSync();
@@ -398,10 +399,7 @@ function readProfilePicture(file) {
 
       image.onload = () => {
         try {
-          const scale = Math.min(
-            1,
-            320 / Math.max(image.width, image.height)
-          );
+          const scale = Math.min(1, 320 / Math.max(image.width, image.height));
 
           const canvas = document.createElement("canvas");
           canvas.width = Math.max(1, Math.round(image.width * scale));
@@ -416,7 +414,6 @@ function readProfilePicture(file) {
 
           context.drawImage(image, 0, 0, canvas.width, canvas.height);
           resolve(canvas.toDataURL("image/jpeg", 0.8));
-
         } catch {
           reject(new Error("The selected image could not be processed."));
         }
@@ -434,7 +431,7 @@ function closeProfileActions() {
   $("profileAvatarButton").setAttribute("aria-expanded", "false");
 }
 
-$("profileAvatarButton").addEventListener("click", function() {
+$("profileAvatarButton").addEventListener("click", function () {
   if (!isTrainer()) return;
 
   const isOpen = !$("profileActions").classList.contains("hidden");
@@ -443,7 +440,7 @@ $("profileAvatarButton").addEventListener("click", function() {
   this.setAttribute("aria-expanded", String(!isOpen));
 });
 
-document.addEventListener("click", function(event) {
+document.addEventListener("click", function (event) {
   if (!$("userProfile").contains(event.target)) {
     closeProfileActions();
   }
@@ -466,7 +463,7 @@ function openProfileEditor() {
     "profilePhotoPreview",
     "profilePreviewInitials",
     currentUser.name,
-    currentUser.profilePicture
+    currentUser.profilePicture,
   );
 
   $("profileDialog").showModal();
@@ -474,7 +471,7 @@ function openProfileEditor() {
 
 $("editProfileBtn").addEventListener("click", openProfileEditor);
 
-$("profilePhotoInput").addEventListener("change", async function() {
+$("profilePhotoInput").addEventListener("change", async function () {
   if (!isTrainer()) return;
 
   const file = this.files[0];
@@ -500,34 +497,33 @@ $("profilePhotoInput").addEventListener("change", async function() {
       "profilePhotoPreview",
       "profilePreviewInitials",
       $("profileNameInput").value,
-      pendingProfilePicture
+      pendingProfilePicture,
     );
-
   } catch (error) {
     this.value = "";
     showToast(error.message);
   }
 });
 
-$("profileNameInput").addEventListener("input", function() {
+$("profileNameInput").addEventListener("input", function () {
   if (!pendingProfilePicture && !removeProfilePicture) {
     updateAvatar(
       "profilePhotoPreview",
       "profilePreviewInitials",
       this.value,
-      currentUser.profilePicture
+      currentUser.profilePicture,
     );
   } else if (removeProfilePicture) {
     updateAvatar(
       "profilePhotoPreview",
       "profilePreviewInitials",
       this.value,
-      ""
+      "",
     );
   }
 });
 
-$("removeProfilePhoto").addEventListener("click", function() {
+$("removeProfilePhoto").addEventListener("click", function () {
   pendingProfilePicture = null;
   removeProfilePicture = true;
   $("profilePhotoInput").value = "";
@@ -536,11 +532,11 @@ $("removeProfilePhoto").addEventListener("click", function() {
     "profilePhotoPreview",
     "profilePreviewInitials",
     $("profileNameInput").value,
-    ""
+    "",
   );
 });
 
-$("profileForm").addEventListener("submit", async function(event) {
+$("profileForm").addEventListener("submit", async function (event) {
   event.preventDefault();
 
   if (!isTrainer()) return;
@@ -551,7 +547,9 @@ $("profileForm").addEventListener("submit", async function(event) {
   const phone = $("profilePhoneInput").value.trim();
 
   if (!name || !username || (password && password.length < 4)) {
-    showToast("Enter a name, username, and a password of at least 4 characters.");
+    showToast(
+      "Enter a name, username, and a password of at least 4 characters.",
+    );
     return;
   }
 
@@ -592,7 +590,6 @@ $("profileForm").addEventListener("submit", async function(event) {
 
     $("profileDialog").close();
     showToast("Trainer profile updated successfully.");
-
   } catch (error) {
     console.error("Profile Update Error:", error);
     showToast(error.message || "Profile update failed.");
@@ -610,7 +607,7 @@ function setMobileMenuOpen(isOpen) {
   $("menuToggle").setAttribute("aria-expanded", isOpen);
   $("menuToggle").setAttribute(
     "aria-label",
-    isOpen ? "Close menu" : "Open menu"
+    isOpen ? "Close menu" : "Open menu",
   );
 }
 
@@ -618,14 +615,14 @@ function closeMobileMenu() {
   setMobileMenuOpen(false);
 }
 
-$("menuToggle").addEventListener("click", function() {
+$("menuToggle").addEventListener("click", function () {
   setMobileMenuOpen(!$("appSidebar").classList.contains("mobile-open"));
 });
 
 $("sidebarClose").addEventListener("click", closeMobileMenu);
 $("sidebarOverlay").addEventListener("click", closeMobileMenu);
 
-document.addEventListener("keydown", function(event) {
+document.addEventListener("keydown", function (event) {
   if (event.key === "Escape") {
     closeMobileMenu();
     closeProfileActions();
@@ -639,19 +636,19 @@ function showPage(page) {
     "attendance",
     "fees",
     "notifications",
-    "contact"
+    "contact",
   ];
 
   if (!allowedPages.includes(page)) return;
   if (page === "students" && !isTrainer()) return;
 
-  document.querySelectorAll(".page").forEach(section => {
+  document.querySelectorAll(".page").forEach((section) => {
     section.classList.remove("active-page");
   });
 
   $(page + "Page").classList.add("active-page");
 
-  document.querySelectorAll(".nav-link").forEach(button => {
+  document.querySelectorAll(".nav-link").forEach((button) => {
     button.classList.toggle("active", button.dataset.page === page);
   });
 
@@ -661,14 +658,14 @@ function showPage(page) {
     attendance: "Attendance",
     fees: "Fees Details",
     notifications: "Notifications",
-    contact: "Contact"
+    contact: "Contact",
   };
 
   $("pageTitle").textContent = titles[page];
 }
 
-document.querySelectorAll(".nav-link").forEach(button => {
-  button.addEventListener("click", function() {
+document.querySelectorAll(".nav-link").forEach((button) => {
+  button.addEventListener("click", function () {
     showPage(this.dataset.page);
     renderAll();
     closeMobileMenu();
@@ -678,7 +675,7 @@ document.querySelectorAll(".nav-link").forEach(button => {
 // DASHBOARD
 
 function renderDashboard() {
-  const allStudents = data.users.filter(user => user.role === "student");
+  const allStudents = data.users.filter((user) => user.role === "student");
 
   $("totalStudents").textContent = allStudents.length;
   $("totalNotices").textContent = data.notices.length;
@@ -686,22 +683,22 @@ function renderDashboard() {
   if (isTrainer()) {
     const totalPending = allStudents.reduce(
       (sum, student) =>
-        sum + Math.max(
+        sum +
+        Math.max(
           0,
-          Number(student.totalFees || 0) -
-          Number(student.paidFees || 0)
+          Number(student.totalFees || 0) - Number(student.paidFees || 0),
         ),
-      0
+      0,
     );
 
     const todayAttendance = data.attendance[today()] || {};
 
-    const presentCount = Object.values(todayAttendance)
-      .filter(status => status === "Present").length;
+    const presentCount = Object.values(todayAttendance).filter(
+      (status) => status === "Present",
+    ).length;
 
     $("dashboardAttendance").textContent = presentCount + " Present";
     $("dashboardPending").textContent = money(totalPending);
-
   } else {
     const student = currentUser;
     const status = data.attendance[today()]?.[student.id] || "—";
@@ -711,24 +708,23 @@ function renderDashboard() {
     $("dashboardPending").textContent = money(
       Math.max(
         0,
-        Number(student.totalFees || 0) -
-        Number(student.paidFees || 0)
-      )
+        Number(student.totalFees || 0) - Number(student.paidFees || 0),
+      ),
     );
   }
 
   const notices = [...data.notices].reverse().slice(0, 3);
 
   $("dashboardNotices").innerHTML =
-    notices.map(noticeHTML).join("") ||
-    "<p>No notifications available.</p>";
+    notices.map(noticeHTML).join("") || "<p>No notifications available.</p>";
 }
 
 // PAYMENT HISTORY HELPERS
 
 function studentHasPayment(studentId) {
-  return data.payments.some(payment =>
-    String(payment.student_id ?? payment.studentId) === String(studentId)
+  return data.payments.some(
+    (payment) =>
+      String(payment.student_id ?? payment.studentId) === String(studentId),
   );
 }
 
@@ -746,7 +742,7 @@ function paymentDate(payment) {
     payment,
     "created_at",
     "payment_date",
-    "createdAt"
+    "createdAt",
   );
 
   if (!value) return "—";
@@ -759,12 +755,10 @@ function paymentDate(payment) {
 }
 
 function paymentReceiptNumber(payment) {
-  return paymentValue(
-    payment,
-    "receipt_number",
-    "receiptNumber",
-    "receipt_no"
-  ) || "—";
+  return (
+    paymentValue(payment, "receipt_number", "receiptNumber", "receipt_no") ||
+    "—"
+  );
 }
 
 // STUDENT MANAGEMENT
@@ -774,9 +768,11 @@ let editingStudentId = null;
 function renderStudents() {
   if (!isTrainer()) return;
 
-  const list = data.users.filter(user => user.role === "student");
+  const list = data.users.filter((user) => user.role === "student");
 
-  $("studentsTable").innerHTML = list.map(student => `
+  $("studentsTable").innerHTML = list
+    .map(
+      (student) => `
     <tr>
       <td>${escapeHTML(student.name)}</td>
       <td>${escapeHTML(student.username)}</td>
@@ -792,14 +788,16 @@ function renderStudents() {
         </button>
       </td>
     </tr>
-  `).join("");
+  `,
+    )
+    .join("");
 
-  document.querySelectorAll("[data-edit]").forEach(button => {
-    button.addEventListener("click", function() {
+  document.querySelectorAll("[data-edit]").forEach((button) => {
+    button.addEventListener("click", function () {
       const id = this.dataset.edit;
 
-      const student = data.users.find(user =>
-        String(user.id) === String(id) && user.role === "student"
+      const student = data.users.find(
+        (user) => String(user.id) === String(id) && user.role === "student",
       );
 
       if (!student) return;
@@ -829,18 +827,20 @@ function renderStudents() {
     });
   });
 
-  document.querySelectorAll("[data-delete]").forEach(button => {
-    button.addEventListener("click", async function() {
+  document.querySelectorAll("[data-delete]").forEach((button) => {
+    button.addEventListener("click", async function () {
       const id = this.dataset.delete;
 
-      const student = data.users.find(user =>
-        String(user.id) === String(id) && user.role === "student"
+      const student = data.users.find(
+        (user) => String(user.id) === String(id) && user.role === "student",
       );
 
       if (!student) return;
 
       if (studentHasPayment(student.id)) {
-        alert("This student has payment receipts. Student cannot be deleted because payment history must be preserved.");
+        alert(
+          "This student has payment receipts. Student cannot be deleted because payment history must be preserved.",
+        );
         return;
       }
 
@@ -861,7 +861,7 @@ function renderStudents() {
 
 // ADD / UPDATE STUDENT
 
-$("addStudentBtn").addEventListener("click", function() {
+$("addStudentBtn").addEventListener("click", function () {
   if (!isTrainer()) return;
 
   editingStudentId = null;
@@ -877,7 +877,7 @@ $("addStudentBtn").addEventListener("click", function() {
   $("studentDialog").showModal();
 });
 
-$("studentForm").addEventListener("submit", async function(event) {
+$("studentForm").addEventListener("submit", async function (event) {
   event.preventDefault();
 
   if (!isTrainer()) return;
@@ -885,13 +885,15 @@ $("studentForm").addEventListener("submit", async function(event) {
   const form = new FormData(this);
 
   const name = String(form.get("name") || "").trim();
-  const username = String(form.get("username") || "").trim().toLowerCase();
+  const username = String(form.get("username") || "")
+    .trim()
+    .toLowerCase();
   const password = String(form.get("password") || "");
   const phone = String(form.get("phone") || "").trim();
   const isEditing = editingStudentId !== null;
 
   const student = isEditing
-    ? data.users.find(user => String(user.id) === String(editingStudentId))
+    ? data.users.find((user) => String(user.id) === String(editingStudentId))
     : null;
 
   const hasPayment = student ? studentHasPayment(student.id) : false;
@@ -908,7 +910,9 @@ $("studentForm").addEventListener("submit", async function(event) {
     !Number.isFinite(totalFees) ||
     totalFees < 0
   ) {
-    alert("Please enter valid details. Password must be at least 8 characters when provided.");
+    alert(
+      "Please enter valid details. Password must be at least 8 characters when provided.",
+    );
     return;
   }
 
@@ -916,7 +920,7 @@ $("studentForm").addEventListener("submit", async function(event) {
     name,
     username,
     phone,
-    totalFees
+    totalFees,
   };
 
   if (password) {
@@ -925,11 +929,7 @@ $("studentForm").addEventListener("submit", async function(event) {
 
   try {
     if (isEditing) {
-      await apiRequest(
-        `/students/${editingStudentId}`,
-        "PUT",
-        studentData
-      );
+      await apiRequest(`/students/${editingStudentId}`, "PUT", studentData);
     } else {
       await apiRequest("/students", "POST", studentData);
     }
@@ -945,22 +945,21 @@ $("studentForm").addEventListener("submit", async function(event) {
     showToast(
       isEditing
         ? "Student updated successfully."
-        : "Student added successfully."
+        : "Student added successfully.",
     );
-
   } catch (error) {
     alert(error.message || "Unable to save student.");
     console.error("Student Save Error:", error);
   }
 });
 
-$("studentDialog").addEventListener("close", function() {
+$("studentDialog").addEventListener("close", function () {
   $("studentForm").elements.totalFees.disabled = false;
 });
 
 // ATTENDANCE
 
-$("attendanceDate").addEventListener("change", function() {
+$("attendanceDate").addEventListener("change", function () {
   renderAttendance();
 });
 
@@ -968,35 +967,35 @@ function formatDateKey(year, month, day) {
   return [
     year,
     String(month + 1).padStart(2, "0"),
-    String(day).padStart(2, "0")
+    String(day).padStart(2, "0"),
   ].join("-");
 }
 
 function attendanceDayStatus(date, students) {
-  const statuses = students.map(student =>
-    data.attendance[date]?.[student.id]
+  const statuses = students.map(
+    (student) => data.attendance[date]?.[student.id],
   );
 
-  const presentCount = statuses.filter(status => status === "Present").length;
-  const absentCount = statuses.filter(status => status === "Absent").length;
+  const presentCount = statuses.filter((status) => status === "Present").length;
+  const absentCount = statuses.filter((status) => status === "Absent").length;
 
   if (absentCount) {
     return {
       className: "absent",
-      label: `${presentCount} present, ${absentCount} absent`
+      label: `${presentCount} present, ${absentCount} absent`,
     };
   }
 
   if (presentCount) {
     return {
       className: "present",
-      label: `${presentCount} present`
+      label: `${presentCount} present`,
     };
   }
 
   return {
     className: "",
-    label: "No attendance recorded"
+    label: "No attendance recorded",
   };
 }
 
@@ -1009,7 +1008,7 @@ function renderAttendanceCalendar(students) {
 
   const monthName = firstDay.toLocaleDateString("en-IN", {
     month: "long",
-    year: "numeric"
+    year: "numeric",
   });
 
   const calendar = $("attendanceCalendar");
@@ -1017,14 +1016,14 @@ function renderAttendanceCalendar(students) {
 
   $("attendanceMonth").textContent = monthName;
 
-  calendar.innerHTML = weekdays.map(day =>
-    `<span class="calendar-weekday">${day}</span>`
-  ).join("");
+  calendar.innerHTML = weekdays
+    .map((day) => `<span class="calendar-weekday">${day}</span>`)
+    .join("");
 
   for (let blank = 0; blank < firstDay.getDay(); blank++) {
     calendar.insertAdjacentHTML(
       "beforeend",
-      '<span class="calendar-empty"></span>'
+      '<span class="calendar-empty"></span>',
     );
   }
 
@@ -1039,10 +1038,14 @@ function renderAttendanceCalendar(students) {
       "calendar-day",
       status.className ? `calendar-day-${status.className}` : "",
       isToday ? "calendar-day-today" : "",
-      isSelected ? "calendar-day-selected" : ""
-    ].filter(Boolean).join(" ");
+      isSelected ? "calendar-day-selected" : "",
+    ]
+      .filter(Boolean)
+      .join(" ");
 
-    calendar.insertAdjacentHTML("beforeend", `
+    calendar.insertAdjacentHTML(
+      "beforeend",
+      `
       <button type="button" class="${classes}"
         data-calendar-date="${date}"
         aria-label="${monthName} ${day}: ${status.label}"
@@ -1050,11 +1053,12 @@ function renderAttendanceCalendar(students) {
         title="${status.label}">
         ${day}
       </button>
-    `);
+    `,
+    );
   }
 
-  calendar.querySelectorAll("[data-calendar-date]").forEach(button => {
-    button.addEventListener("click", function() {
+  calendar.querySelectorAll("[data-calendar-date]").forEach((button) => {
+    button.addEventListener("click", function () {
       $("attendanceDate").value = this.dataset.calendarDate;
       renderAttendance();
     });
@@ -1067,11 +1071,12 @@ function renderAttendance() {
 
   renderAttendanceCalendar(students);
 
-  $("attendanceTable").innerHTML = students.map(student => {
-    const status = data.attendance[date]?.[student.id] || "Not marked";
+  $("attendanceTable").innerHTML = students
+    .map((student) => {
+      const status = data.attendance[date]?.[student.id] || "Not marked";
 
-    if (isTrainer()) {
-      return `
+      if (isTrainer()) {
+        return `
         <tr>
           <td>${escapeHTML(student.name)}</td>
           <td>${escapeHTML(student.username)}</td>
@@ -1092,19 +1097,20 @@ function renderAttendance() {
           </td>
         </tr>
       `;
-    }
+      }
 
-    return `
+      return `
       <tr>
         <td>${escapeHTML(student.name)}</td>
         <td>${escapeHTML(student.username)}</td>
         <td>${escapeHTML(status)}</td>
       </tr>
     `;
-  }).join("");
+    })
+    .join("");
 
-  document.querySelectorAll("[data-att]").forEach(button => {
-    button.addEventListener("click", async function() {
+  document.querySelectorAll("[data-att]").forEach((button) => {
+    button.addEventListener("click", async function () {
       if (!isTrainer()) return;
 
       const studentId = this.dataset.att;
@@ -1114,14 +1120,13 @@ function renderAttendance() {
         await apiRequest("/attendance", "POST", {
           studentId: Number(studentId),
           date,
-          status: status.toLowerCase()
+          status: status.toLowerCase(),
         });
 
         await loadBackendData();
         renderAll();
 
         showToast("Attendance updated successfully.");
-
       } catch (error) {
         alert(error.message || "Attendance update failed.");
         console.error("Attendance Error:", error);
@@ -1135,12 +1140,13 @@ function renderAttendance() {
 function renderFees() {
   const students = studentsList();
 
-  $("feesTable").innerHTML = students.map(student => {
-    const total = Number(student.totalFees || 0);
-    const paid = Number(student.paidFees || 0);
-    const remaining = Math.max(0, total - paid);
+  $("feesTable").innerHTML = students
+    .map((student) => {
+      const total = Number(student.totalFees || 0);
+      const paid = Number(student.paidFees || 0);
+      const remaining = Math.max(0, total - paid);
 
-    return `
+      return `
       <tr>
         <td>${escapeHTML(student.name)}</td>
         <td>${money(total)}</td>
@@ -1150,29 +1156,33 @@ function renderFees() {
           ${
             isTrainer()
               ? remaining > 0
-                ? `<button data-receive-payment="${escapeHTML(student.id)}">Receive Payment</button>`
+                ? `<button data-receive-payment="${escapeHTML(
+                    student.id,
+                  )}">Receive Payment</button>`
                 : "Paid"
               : "—"
           }
         </td>
       </tr>
     `;
-  }).join("");
+    })
+    .join("");
 
-  document.querySelectorAll("[data-receive-payment]").forEach(button => {
-    button.addEventListener("click", function() {
+  document.querySelectorAll("[data-receive-payment]").forEach((button) => {
+    button.addEventListener("click", function () {
       if (!isTrainer()) return;
 
-      const student = data.users.find(user =>
-        String(user.id) === String(this.dataset.receivePayment) &&
-        user.role === "student"
+      const student = data.users.find(
+        (user) =>
+          String(user.id) === String(this.dataset.receivePayment) &&
+          user.role === "student",
       );
 
       if (!student) return;
 
       const remaining = Math.max(
         0,
-        Number(student.totalFees || 0) - Number(student.paidFees || 0)
+        Number(student.totalFees || 0) - Number(student.paidFees || 0),
       );
 
       if (remaining <= 0) {
@@ -1198,7 +1208,7 @@ function renderFees() {
 
 // RECEIVE PAYMENT
 
-$("paymentForm").addEventListener("submit", async function(event) {
+$("paymentForm").addEventListener("submit", async function (event) {
   event.preventDefault();
 
   if (!isTrainer()) return;
@@ -1208,9 +1218,8 @@ $("paymentForm").addEventListener("submit", async function(event) {
   const selectedMode = $("paymentMode").value;
   const mode = selectedMode.toLowerCase();
 
-  const student = data.users.find(user =>
-    String(user.id) === String(studentId) &&
-    user.role === "student"
+  const student = data.users.find(
+    (user) => String(user.id) === String(studentId) && user.role === "student",
   );
 
   if (!student) {
@@ -1220,8 +1229,7 @@ $("paymentForm").addEventListener("submit", async function(event) {
 
   const remaining = Math.max(
     0,
-    Number(student.totalFees || 0) -
-    Number(student.paidFees || 0)
+    Number(student.totalFees || 0) - Number(student.paidFees || 0),
   );
 
   if (
@@ -1246,7 +1254,7 @@ $("paymentForm").addEventListener("submit", async function(event) {
     await apiRequest("/payments", "POST", {
       studentId,
       amount,
-      paymentMode: mode
+      paymentMode: mode,
     });
 
     $("paymentDialog").close();
@@ -1255,13 +1263,16 @@ $("paymentForm").addEventListener("submit", async function(event) {
     renderAll();
 
     const matchingPayments = data.payments
-      .filter(payment =>
-        String(payment.student_id ?? payment.studentId) === String(studentId) &&
-        Number(payment.amount ?? payment.payment_amount) === amount
+      .filter(
+        (payment) =>
+          String(payment.student_id ?? payment.studentId) ===
+            String(studentId) &&
+          Number(payment.amount ?? payment.payment_amount) === amount,
       )
-      .sort((a, b) =>
-        new Date(b.created_at || b.createdAt || 0) -
-        new Date(a.created_at || a.createdAt || 0)
+      .sort(
+        (a, b) =>
+          new Date(b.created_at || b.createdAt || 0) -
+          new Date(a.created_at || a.createdAt || 0),
       );
 
     if (matchingPayments.length) {
@@ -1277,7 +1288,6 @@ $("paymentForm").addEventListener("submit", async function(event) {
 
       showToast("Payment received. Check Payment History for the receipt.");
     }
-
   } catch (error) {
     if (printWindow && !printWindow.closed) {
       printWindow.close();
@@ -1285,7 +1295,6 @@ $("paymentForm").addEventListener("submit", async function(event) {
 
     console.error("Payment Error:", error);
     alert(error.message || "Payment could not be saved.");
-
   } finally {
     submitButton.disabled = false;
     submitButton.textContent = "Receive Payment";
@@ -1304,20 +1313,19 @@ function renderReceipts() {
     return;
   }
 
-  $("receiptsList").innerHTML = receipts.map(payment => {
-    const receiptNo = paymentReceiptNumber(payment);
-    const studentName = paymentValue(
-      payment,
-      "student_name",
-      "full_name",
-      "studentName"
-    ) || "Student";
+  $("receiptsList").innerHTML = receipts
+    .map((payment) => {
+      const receiptNo = paymentReceiptNumber(payment);
+      const studentName =
+        paymentValue(payment, "student_name", "full_name", "studentName") ||
+        "Student";
 
-    const amount = paymentValue(payment, "amount", "payment_amount");
-    const mode = String(paymentValue(payment, "mode", "payment_mode") || "—")
-      .toUpperCase();
+      const amount = paymentValue(payment, "amount", "payment_amount");
+      const mode = String(
+        paymentValue(payment, "mode", "payment_mode") || "—",
+      ).toUpperCase();
 
-    return `
+      return `
       <tr>
         <td>${escapeHTML(receiptNo)}</td>
         <td>${escapeHTML(studentName)}</td>
@@ -1331,12 +1339,15 @@ function renderReceipts() {
         </td>
       </tr>
     `;
-  }).join("");
+    })
+    .join("");
 
-  document.querySelectorAll("[data-print-receipt]").forEach(button => {
-    button.addEventListener("click", function() {
-      const receipt = data.payments.find(payment =>
-        String(paymentReceiptNumber(payment)) === String(this.dataset.printReceipt)
+  document.querySelectorAll("[data-print-receipt]").forEach((button) => {
+    button.addEventListener("click", function () {
+      const receipt = data.payments.find(
+        (payment) =>
+          String(paymentReceiptNumber(payment)) ===
+          String(this.dataset.printReceipt),
       );
 
       if (receipt) {
@@ -1346,46 +1357,55 @@ function renderReceipts() {
   });
 }
 
+
 function downloadReceipt(payment, existingWindow = null) {
   const receiptNo = paymentReceiptNumber(payment);
-  const studentName = paymentValue(
-    payment,
-    "student_name",
-    "full_name",
-    "studentName"
-  ) || "Student";
+  const studentName =
+    paymentValue(payment, "student_name", "full_name", "studentName") ||
+    "Student";
 
   const date = paymentDate(payment);
   const amount = Number(paymentValue(payment, "amount", "payment_amount") || 0);
-  const mode = String(paymentValue(payment, "mode", "payment_mode") || "—").toUpperCase();
 
-  const totalFees = Number(paymentValue(
-    payment,
-    "total_fees",
-    "totalFees"
-  ) || 0);
+  const mode = String(
+    paymentValue(payment, "mode", "payment_mode") || "—",
+  ).toUpperCase();
 
-  const previousPaid = Number(paymentValue(
-    payment,
-    "previous_paid",
-    "previousPaid"
-  ) || 0);
+  const totalFees = Number(
+    paymentValue(payment, "total_fees", "totalFees") || 0,
+  );
 
-  const remaining = Number(paymentValue(
-    payment,
-    "balance_after",
-    "balanceAfter",
-    "remaining_balance"
-  ) || 0);
+  const previousPaid = Number(
+    paymentValue(payment, "previous_paid", "previousPaid") || 0,
+  );
+
+  const remaining = Number(
+    paymentValue(
+      payment,
+      "balance_after",
+      "balanceAfter",
+      "remaining_balance",
+    ) || 0,
+  );
 
   const newPaid = previousPaid + amount;
 
   const printWindow = existingWindow || window.open("", "_blank");
 
-if (!printWindow) {
-  alert("Please allow pop-ups to print or save the receipt.");
-  return;
-}
+  if (!printWindow) {
+    alert("Please allow pop-ups to print or save the receipt.");
+    return;
+  }
+
+  const logoURL = new URL(
+    "academy-logo.png",
+    window.location.href,
+  ).href;
+
+  const signatureURL = new URL(
+    "maihar-trainer-signature.png",
+    window.location.href,
+  ).href;
 
   const receiptHTML = `
     <!DOCTYPE html>
@@ -1396,6 +1416,10 @@ if (!printWindow) {
       <title>Fee Receipt - ${escapeHTML(receiptNo)}</title>
 
       <style>
+        * {
+          box-sizing: border-box;
+        }
+
         body {
           font-family: Arial, sans-serif;
           background: #f4f4f4;
@@ -1417,79 +1441,21 @@ if (!printWindow) {
           padding-bottom: 15px;
           margin-bottom: 20px;
         }
-        
+
         .brand-logo {
-  width: 95px;
-  height: 95px;
-  object-fit: contain;
-  display: block;
-  margin: 0 auto 10px;
-}
-
-.header h1 {
-  margin: 0 0 8px;
-  color: #6c4ce4;
-  font-size: 25px;
-}
-
-.signature {
-  margin-top: 45px;
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 20px;
-}
-
-.signature-box {
-  width: 48%;
-  text-align: center;
-}
-
-.signature-line {
-  border-top: 1px solid #555;
-  padding-top: 8px;
-  font-size: 13px;
-}
-
-.academy-stamp {
-  width: 112px;
-  height: 112px;
-  margin: 0 auto 10px;
-  border: 4px double #1745b5;
-  border-radius: 50%;
-  color: #1745b5;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  text-align: center;
-  box-sizing: border-box;
-  transform: rotate(-8deg);
-  font-weight: bold;
-  outline: 1px solid #1745b5;
-  outline-offset: -9px;
-}
-
-.academy-stamp strong {
-  font-size: 11px;
-  max-width: 85px;
-}
-
-.academy-stamp span {
-  font-size: 10px;
-  margin-top: 5px;
-}
-
-@media print {
-  * {
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
-  }
-}
+          width: 68px;
+          height: 68px;
+          object-fit: cover;
+          display: block;
+          margin: 0 auto 10px;
+          border-radius: 50%;
+          border: 2px solid #6c4ce4;
+        }
 
         .header h1 {
           margin: 0 0 8px;
           color: #6c4ce4;
+          font-size: 25px;
         }
 
         .header p {
@@ -1530,24 +1496,50 @@ if (!printWindow) {
           margin: 5px 0;
         }
 
+        .signature-section {
+          margin-top: 45px;
+          display: flex;
+          justify-content: space-between;
+          align-items: flex-end;
+          gap: 20px;
+        }
+
+        .signature-box {
+          width: 48%;
+          text-align: center;
+        }
+
+        .student-space {
+          height: 75px;
+        }
+
+        .signature-line {
+          border-top: 1px solid #555;
+          padding-top: 8px;
+          font-size: 13px;
+        }
+
+        .seal-image {
+          width: 88px;
+          height: 88px;
+          object-fit: contain;
+          display: block;
+          margin: 0 auto 8px;
+        }
+
+        .trainer-signature {
+          width: 145px;
+          height: 65px;
+          object-fit: contain;
+          display: block;
+          margin: 0 auto 5px;
+        }
+
         .footer {
           margin-top: 35px;
           text-align: center;
           font-size: 13px;
           color: #555;
-        }
-
-        .signature {
-          margin-top: 45px;
-          display: flex;
-          justify-content: space-between;
-        }
-
-        .signature span {
-          border-top: 1px solid #555;
-          padding-top: 8px;
-          width: 180px;
-          text-align: center;
         }
 
         .print-button {
@@ -1563,6 +1555,11 @@ if (!printWindow) {
         }
 
         @media print {
+          * {
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+          }
+
           body {
             background: white;
             padding: 0;
@@ -1586,7 +1583,14 @@ if (!printWindow) {
       </button>
 
       <div class="receipt">
+
         <div class="header">
+          <img
+            class="brand-logo"
+            src="${escapeHTML(logoURL)}"
+            alt="Maihar Physical Academy Logo"
+          >
+
           <h1>Maihar Physical Academy</h1>
           <p>Student Fee Payment Receipt</p>
           <p>Dream • Prepare • Achieve</p>
@@ -1601,30 +1605,37 @@ if (!printWindow) {
             <td>Student Name</td>
             <td>${escapeHTML(studentName)}</td>
           </tr>
+
           <tr>
             <td>Payment Date</td>
             <td>${escapeHTML(date)}</td>
           </tr>
+
           <tr>
             <td>Payment Mode</td>
             <td>${escapeHTML(mode)}</td>
           </tr>
+
           <tr>
             <td>Total Fees</td>
             <td>${money(totalFees)}</td>
           </tr>
+
           <tr>
             <td>Previously Paid</td>
             <td>${money(previousPaid)}</td>
           </tr>
+
           <tr>
             <td>Current Payment</td>
             <td>${money(amount)}</td>
           </tr>
+
           <tr>
             <td>Total Paid After Payment</td>
             <td>${money(newPaid)}</td>
           </tr>
+
           <tr>
             <td>Remaining Balance</td>
             <td>${money(remaining)}</td>
@@ -1636,9 +1647,31 @@ if (!printWindow) {
           <h2>${money(amount)}</h2>
         </div>
 
-        <div class="signature">
-          <span>Student Signature</span>
-          <span>Authorized Signature</span>
+        <div class="signature-section">
+
+          <div class="signature-box">
+            <div class="student-space"></div>
+
+            <div class="signature-line">
+              Student Signature
+            </div>
+          </div>
+
+          <div class="signature-box">
+
+
+            <img
+              class="trainer-signature"
+              src="${escapeHTML(signatureURL)}"
+              alt="Trainer Signature"
+            >
+
+            <div class="signature-line">
+              Authorized Signature
+            </div>
+
+          </div>
+
         </div>
 
         <div class="footer">
@@ -1646,6 +1679,7 @@ if (!printWindow) {
           <p>Maihar Physical Academy</p>
           <p>This is a computer-generated receipt.</p>
         </div>
+
       </div>
     </body>
     </html>
@@ -1655,6 +1689,7 @@ if (!printWindow) {
   printWindow.document.write(receiptHTML);
   printWindow.document.close();
 }
+
 
 // NOTIFICATIONS
 
@@ -1675,19 +1710,18 @@ function renderNotices() {
   const notices = [...data.notices].reverse();
 
   $("allNotices").innerHTML =
-    notices.map(noticeHTML).join("") ||
-    "<p>No notifications available.</p>";
+    notices.map(noticeHTML).join("") || "<p>No notifications available.</p>";
 }
 
 // ADD NOTICE
 
-$("addNoticeBtn").addEventListener("click", function() {
+$("addNoticeBtn").addEventListener("click", function () {
   if (isTrainer()) {
     $("noticeDialog").showModal();
   }
 });
 
-$("noticeForm").addEventListener("submit", async function(event) {
+$("noticeForm").addEventListener("submit", async function (event) {
   event.preventDefault();
 
   if (!isTrainer()) return;
@@ -1712,7 +1746,6 @@ $("noticeForm").addEventListener("submit", async function(event) {
     renderAll();
 
     showToast("Notice published successfully.");
-
   } catch (error) {
     alert(error.message || "Unable to publish notice.");
     console.error("Notice Error:", error);
@@ -1721,8 +1754,8 @@ $("noticeForm").addEventListener("submit", async function(event) {
 
 // CLOSE DIALOGS
 
-document.querySelectorAll("[data-close]").forEach(button => {
-  button.addEventListener("click", function() {
+document.querySelectorAll("[data-close]").forEach((button) => {
+  button.addEventListener("click", function () {
     $(this.dataset.close).close();
   });
 });
@@ -1757,7 +1790,7 @@ async function restoreSession() {
       role: profile.user.role,
       profilePicture: profile.user.profile_picture || "",
       totalFees: Number(profile.user.total_fees || 0),
-      paidFees: Number(profile.user.paid_fees || 0)
+      paidFees: Number(profile.user.paid_fees || 0),
     };
 
     await loadBackendData();
@@ -1775,7 +1808,6 @@ async function restoreSession() {
     showPage("dashboard");
     renderAll();
     startLiveSync();
-
   } catch (error) {
     console.error("Session Restore Error:", error);
 
