@@ -7,6 +7,8 @@
 <title>Maihar Physical Academy</title>
 <link rel="stylesheet" href="style.css">
 <link rel="icon" type="image/png" href="favicon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#6c4ce4">
 </head>
 <body>
 
@@ -329,5 +331,14 @@
 
 <div id="toast"></div>
 <script src="script.js"></script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js")
+      .then(() => console.log("PWA Service Worker Registered"))
+      .catch(error => console.error("PWA Registration Error:", error));
+  });
+}
+</script>
 </body>
 </html>

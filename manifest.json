@@ -1,0 +1,25 @@
+{
+  "name": "Maihar Physical Academy",
+  "short_name": "Maihar Academy",
+  "description": "Maihar Physical Academy Student Management Portal",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#6c4ce4",
+  "icons": [
+    {
+      "src": "academy-logo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "academy-logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
