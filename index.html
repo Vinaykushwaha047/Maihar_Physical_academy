@@ -12,23 +12,75 @@
 </head>
 <body>
 
-<!-- LOGIN -->
+
+<!-- ANIMATED LOGIN -->
+
 <section id="loginPage" class="login-page">
+  <div class="login-grid"></div>
+  <div class="login-orb orb-one"></div>
+  <div class="login-orb orb-two"></div>
+  <div class="login-orb orb-three"></div>
+
+  <div class="login-particles">
+    <span></span><span></span><span></span>
+    <span></span><span></span><span></span>
+    <span></span><span></span><span></span>
+  </div>
+
   <div class="login-card">
-    <img src="academy-logo.png" alt="Maihar Physical Academy" class="logo">
-    <h2>Maihar Physical Academy</h2>
-    <p>Student Management Portal</p>
+    <div class="login-top-line"></div>
+
+    <div class="login-logo-wrap">
+      <div class="login-logo-ring"></div>
+      <img src="academy-logo.png" alt="Maihar Physical Academy" class="logo">
+    </div>
+
+    <div class="login-heading">
+      <span class="login-welcome">WELCOME BACK</span>
+      <h2>Maihar Physical Academy</h2>
+      <p>Student Management Portal</p>
+    </div>
+
+    <div class="login-divider">
+      <span></span>
+      <b>SECURE ACCESS</b>
+      <span></span>
+    </div>
 
     <form id="loginForm">
-      <label>Username</label>
-      <input id="username" placeholder="Enter username" required>
+      <label for="username">Username</label>
+      <div class="login-input-wrap">
+        <span class="login-field-icon">👤</span>
+        <input id="username" placeholder="Enter your username"
+          autocomplete="username" required>
+      </div>
 
-      <label>Password</label>
-      <input id="password" type="password" placeholder="Enter password" required>
+      <label for="password">Password</label>
+      <div class="login-input-wrap">
+        <span class="login-field-icon">🔒</span>
+        <input id="password" type="password"
+          placeholder="Enter your password"
+          autocomplete="current-password" required>
+        <button type="button" id="togglePassword"
+          class="password-toggle">SHOW</button>
+      </div>
 
-      <button id="loginButton" type="submit">Login</button>
+      <button id="loginButton" type="submit">
+        <span>LOGIN TO PORTAL</span>
+        <span class="login-arrow">→</span>
+      </button>
+
       <p id="loginError" role="status" aria-live="polite"></p>
     </form>
+
+    <div class="login-footer">
+      <span class="secure-dot"></span>
+      Your academy portal is protected
+    </div>
+  </div>
+
+  <div class="login-bottom-text">
+    DREAM <span>•</span> PREPARE <span>•</span> ACHIEVE
   </div>
 </section>
 
