@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Maihar Physical Academy</title>
-<link rel="stylesheet" href="style.css?v=white-purple-cartoon-20261226">
+<link rel="stylesheet" href="style.css?v=split-cartoon-purple-20261226">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#6c4ce4">
@@ -13,75 +13,84 @@
 <body>
 
 
-<!-- ANIMATED LOGIN -->
-
+<!-- SPLIT CARTOON LOGIN -->
 <section id="loginPage" class="login-page">
   <div class="login-grid"></div>
   <div class="login-orb orb-one"></div>
   <div class="login-orb orb-two"></div>
-  <div class="login-orb orb-three"></div>
+  <div class="login-particles"><span></span><span></span><span></span><span></span><span></span><span></span></div>
 
-  <div class="login-particles">
-    <span></span><span></span><span></span>
-    <span></span><span></span><span></span>
-    <span></span><span></span><span></span>
-  </div>
-
-  <div class="login-card">
-    <div class="login-top-line"></div>
-
-    <div class="login-logo-wrap">
-      <div class="login-logo-ring"></div>
-      <img src="academy-logo.png" alt="Maihar Physical Academy" class="logo">
-    </div>
-
-    <div class="login-heading">
-      <span class="login-welcome">WELCOME BACK</span>
-      <h2>Maihar Physical Academy</h2>
-      <p>Student Management Portal</p>
-    </div>
-
-    <div class="login-divider">
-      <span></span>
-      <b>SECURE ACCESS</b>
-      <span></span>
-    </div>
-
-    <form id="loginForm">
-      <label for="username">Username</label>
-      <div class="login-input-wrap">
-        <span class="login-field-icon">👤</span>
-        <input id="username" placeholder="Enter your username"
-          autocomplete="username" required>
+  <div class="login-card login-shell">
+    <div class="login-art-panel">
+      <div class="art-spark spark-a">✦</div><div class="art-spark spark-b">✧</div><div class="art-spark spark-c">•</div>
+      <div class="art-brand"><img src="academy-logo.png" alt="" class="art-logo"><span>MAIHAR PHYSICAL ACADEMY</span></div>
+      <div class="cartoon-scene" aria-hidden="true">
+        <svg viewBox="0 0 440 470" role="img" aria-label="A cheerful student relaxing on a sofa while learning">
+          <defs>
+            <linearGradient id="sofa" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffd98f"/><stop offset="1" stop-color="#f4a94e"/></linearGradient>
+            <linearGradient id="hair" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff7c9c"/><stop offset="1" stop-color="#d94b83"/></linearGradient>
+            <linearGradient id="skin" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffd5b8"/><stop offset="1" stop-color="#f5a985"/></linearGradient>
+          </defs>
+          <ellipse cx="220" cy="414" rx="166" ry="17" fill="#8b55bd" opacity=".2"/>
+          <!-- plant -->
+          <path d="M360 365 Q345 300 369 260 M360 340 Q325 300 326 280 M365 320 Q395 286 397 265" fill="none" stroke="#398b70" stroke-width="8" stroke-linecap="round"/>
+          <ellipse cx="326" cy="278" rx="13" ry="25" fill="#7bc99a" transform="rotate(-35 326 278)"/><ellipse cx="397" cy="264" rx="13" ry="25" fill="#64b889" transform="rotate(35 397 264)"/><ellipse cx="369" cy="260" rx="13" ry="25" fill="#8ed4a4"/>
+          <path d="M344 363h37l-5 49h-27z" fill="#c8a6ed"/><path d="M340 362h45v9h-45z" fill="#a77bd8"/>
+          <!-- sofa -->
+          <rect x="58" y="220" width="310" height="155" rx="42" fill="url(#sofa)"/>
+          <rect x="74" y="244" width="278" height="110" rx="28" fill="#ffe6b3"/>
+          <rect x="42" y="274" width="42" height="110" rx="20" fill="#f4b65f"/><rect x="344" y="274" width="42" height="110" rx="20" fill="#f4b65f"/>
+          <path d="M83 367v34h22v-34 M326 367v34h22v-34" stroke="#a96c4c" stroke-width="12" stroke-linecap="round"/>
+          <!-- legs -->
+          <path d="M189 300 Q238 320 279 344 Q297 357 283 373 Q271 386 251 370 L174 333z" fill="#f3b29d"/>
+          <path d="M270 360l32 13 14 22q-2 10-16 7l-34-18z" fill="#f7f6ff"/><path d="M286 386h31l9 10h-48z" fill="#554c70"/>
+          <path d="M169 291 Q150 327 164 353 Q175 370 194 361 L219 326z" fill="#f3b29d"/>
+          <path d="M164 350l29 13 4 22q-5 9-18 2l-29-18z" fill="#fff"/><path d="M159 377h42l7 10h-51z" fill="#554c70"/>
+          <!-- body -->
+          <path d="M158 181 Q191 155 223 179 L250 270 Q217 300 158 273 Q140 230 158 181" fill="#9b7be8"/>
+          <path d="M159 198 Q135 220 128 257" stroke="url(#skin)" stroke-width="17" stroke-linecap="round"/>
+          <!-- head and hair -->
+          <ellipse cx="185" cy="143" rx="43" ry="51" fill="url(#skin)"/>
+          <path d="M143 151 Q125 82 174 72 Q225 57 235 111 Q243 146 220 167 L217 119 Q195 137 164 116 L155 169z" fill="url(#hair)"/>
+          <circle cx="148" cy="112" r="19" fill="#f46e91"/><circle cx="222" cy="101" r="17" fill="#f46e91"/>
+          <path d="M170 145q7 8 13 0 M197 145q7 8 13 0" stroke="#633d54" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <path d="M184 163q10 8 20-1" stroke="#d76c75" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <circle cx="171" cy="155" r="6" fill="#f28f9e" opacity=".7"/><circle cx="211" cy="155" r="6" fill="#f28f9e" opacity=".7"/>
+          <!-- arms and phone -->
+          <path d="M220 196 Q246 190 252 222 L245 245" fill="none" stroke="url(#skin)" stroke-width="16" stroke-linecap="round"/>
+          <path d="M152 202 Q130 214 151 245 L178 253" fill="none" stroke="url(#skin)" stroke-width="16" stroke-linecap="round"/>
+          <rect x="202" y="205" width="43" height="64" rx="8" fill="#54466f" transform="rotate(-9 202 205)"/><rect x="208" y="211" width="31" height="49" rx="4" fill="#bfe8f5" transform="rotate(-9 208 211)"/>
+          <circle cx="225" cy="265" r="3" fill="#fff"/>
+          <!-- floating books -->
+          <g transform="translate(48 145) rotate(-12)"><rect width="46" height="12" rx="3" fill="#fff"/><rect y="12" width="46" height="12" rx="3" fill="#bba4f3"/><rect y="24" width="46" height="12" rx="3" fill="#f7a8ca"/></g>
+          <path d="M300 122l8 15 16 2-12 10 3 16-15-8-14 8 3-16-12-10 16-2z" fill="#fff3a8"/>
+          <circle cx="94" cy="96" r="7" fill="#fff" opacity=".85"/><circle cx="330" cy="196" r="5" fill="#fff" opacity=".8"/>
+        </svg>
       </div>
+      <div class="art-caption"><strong>Dream. Prepare. Achieve.</strong><span>Your journey to a stronger future starts here.</span></div>
+      <div class="art-cloud cloud-one"></div><div class="art-cloud cloud-two"></div>
+    </div>
 
-      <label for="password">Password</label>
-      <div class="login-input-wrap">
-        <span class="login-field-icon">🔒</span>
-        <input id="password" type="password"
-          placeholder="Enter your password"
-          autocomplete="current-password" required>
-        <button type="button" id="togglePassword"
-          class="password-toggle">SHOW</button>
+    <div class="login-form-panel">
+      <div class="login-panel-top"><span class="login-mini-mark">✦</span><span>STUDENT PORTAL</span></div>
+      <div class="login-heading">
+        <span class="login-welcome">WELCOME BACK</span>
+        <h2>Hello Again!</h2>
+        <p>Welcome back, you've been missed!</p>
       </div>
-
-      <button id="loginButton" type="submit">
-        <span>LOGIN TO PORTAL</span>
-        <span class="login-arrow">→</span>
-      </button>
-
-      <p id="loginError" role="status" aria-live="polite"></p>
-    </form>
-
-    <div class="login-footer">
-      <span class="secure-dot"></span>
-      Your academy portal is protected
+      <form id="loginForm">
+        <label class="visually-hidden" for="username">Username</label>
+        <div class="login-input-wrap"><span class="login-field-icon">👤</span><input id="username" placeholder="Enter username" autocomplete="username" required></div>
+        <label class="visually-hidden" for="password">Password</label>
+        <div class="login-input-wrap"><span class="login-field-icon">🔒</span><input id="password" type="password" placeholder="Password" autocomplete="current-password" required><button type="button" id="togglePassword" class="password-toggle" aria-label="Show password">◉</button></div>
+        <button id="loginButton" type="submit"><span>Sign In</span><span class="login-arrow">→</span></button>
+        <p id="loginError" role="status" aria-live="polite"></p>
+      </form>
+      <div class="login-form-footer"><span class="footer-heart">♥</span> Secure access to your academy</div>
+      <div class="login-mobile-motto">DREAM <i>•</i> PREPARE <i>•</i> ACHIEVE</div>
     </div>
   </div>
-
-  <div class="login-bottom-text">
-    DREAM <span>•</span> PREPARE <span>•</span> ACHIEVE
-  </div>
+  <div class="login-bottom-text">MAIHAR PHYSICAL ACADEMY <span>•</span> DREAM <span>•</span> PREPARE <span>•</span> ACHIEVE</div>
 </section>
 
 <!-- APPLICATION -->
