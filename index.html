@@ -523,6 +523,19 @@
 
 <script src="script.js"></script>
 
+
+<script>
+const passwordField = document.getElementById("password");
+const togglePassword = document.getElementById("togglePassword");
+
+togglePassword.addEventListener("click", () => {
+  const isPassword = passwordField.type === "password";
+  passwordField.type = isPassword ? "text" : "password";
+  togglePassword.textContent = isPassword ? "HIDE" : "SHOW";
+});
+</script>
+
+
 <script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
