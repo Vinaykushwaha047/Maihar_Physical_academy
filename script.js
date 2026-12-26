@@ -264,17 +264,24 @@ async function loadBackendData() {
 
 // LOGIN
 
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
 $("loginForm").addEventListener("submit", async function (event) {
   event.preventDefault();
 
   const loginButton = $("loginButton");
+  const loginPage = $("loginPage");
+  const loginCard = document.querySelector(".login-card");
+  const loginError = $("loginError");
+
   if (loginButton.disabled) return;
 
   const username = $("username").value.trim();
   const password = $("password").value;
 
-  $("loginError").textContent = "Please wait...";
-  $("loginError").classList.add("loading-status");
+  loginError.textContent = "Verifying your details...";
+  loginError.classList.remove("login-error-shake");
+  loginError.classList.add("loading-status");
 
   loginButton.disabled = true;
   loginButton.classList.add("loading");
@@ -293,8 +300,15 @@ $("loginForm").addEventListener("submit", async function (event) {
     const result = await response.json();
 
     if (!response.ok || !result.success) {
-      $("loginError").textContent =
+      loginError.textContent =
         result.message || "Incorrect username or password.";
+
+      if (loginCard) {
+        loginCard.classList.remove("login-error-shake");
+        void loginCard.offsetWidth;
+        loginCard.classList.add("login-error-shake");
+      }
+
       return;
     }
 
@@ -314,8 +328,14 @@ $("loginForm").addEventListener("submit", async function (event) {
 
     await loadBackendData();
 
-    $("loginError").textContent = "";
-    $("loginPage").classList.add("hidden");
+    loginError.textContent = "Welcome to Maihar Physical Academy!";
+
+    loginPage.classList.add("login-success");
+
+    await wait(750);
+
+    loginPage.classList.add("hidden");
+    loginPage.classList.remove("login-success");
     $("app").classList.remove("hidden");
 
     closeMobileMenu();
@@ -328,15 +348,25 @@ $("loginForm").addEventListener("submit", async function (event) {
     showPage("dashboard");
     renderAll();
     startLiveSync();
+
   } catch (error) {
     console.error("Login Error:", error);
-    $("loginError").textContent = error.message || "Backend connection failed.";
+
+    loginError.textContent =
+      error.message || "Backend connection failed.";
+
+    if (loginCard) {
+      loginCard.classList.remove("login-error-shake");
+      void loginCard.offsetWidth;
+      loginCard.classList.add("login-error-shake");
+    }
+
   } finally {
     loginButton.disabled = false;
     loginButton.classList.remove("loading");
     loginButton.removeAttribute("aria-busy");
     loginButton.textContent = "Login";
-    $("loginError").classList.remove("loading-status");
+    loginError.classList.remove("loading-status");
   }
 });
 
