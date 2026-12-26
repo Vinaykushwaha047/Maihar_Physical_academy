@@ -1798,3 +1798,80 @@ dialog h2 {
     min-height: 48px;
   }
 }
+
+
+/* White cartoon-style animated login theme */
+.login-page {
+  background: linear-gradient(135deg, #f7fbff 0%, #eef7ff 48%, #fffaf0 100%) !important;
+  color: #18324b !important;
+  overflow: hidden;
+}
+.login-page::before {
+  content: "";
+  position: absolute;
+  width: 360px; height: 360px;
+  top: -110px; left: -100px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(124,196,255,.42), rgba(124,196,255,0));
+  animation: loginFloat 9s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+.login-page::after {
+  content: "";
+  position: absolute;
+  width: 330px; height: 330px;
+  right: -90px; bottom: -110px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,211,132,.42), rgba(255,211,132,0));
+  animation: loginFloat 11s ease-in-out infinite alternate-reverse;
+  pointer-events: none;
+}
+.login-grid { opacity: .22 !important; }
+.login-orb { opacity: .48 !important; filter: saturate(.75); }
+.login-particles { opacity: .65 !important; }
+.login-card {
+  background: rgba(255,255,255,.94) !important;
+  color: #18324b !important;
+  border: 1px solid rgba(133,190,235,.45) !important;
+  border-radius: 28px !important;
+  box-shadow: 0 22px 65px rgba(64,126,180,.16), 0 5px 16px rgba(64,126,180,.08) !important;
+  animation: loginCardPop .75s cubic-bezier(.2,.8,.2,1) both;
+  backdrop-filter: blur(12px);
+}
+.login-card h1, .login-card h2, .login-card h3,
+.login-card label, .login-card p, .login-card span { color: #18324b; }
+.login-card input, .login-card select {
+  background: #f5faff !important;
+  color: #17334d !important;
+  border: 1.5px solid #d7e9f8 !important;
+  border-radius: 14px !important;
+  transition: border-color .25s ease, box-shadow .25s ease, transform .25s ease;
+}
+.login-card input:focus, .login-card select:focus {
+  border-color: #55a9f4 !important;
+  box-shadow: 0 0 0 4px rgba(85,169,244,.15) !important;
+  transform: translateY(-1px);
+  outline: none;
+}
+.login-card button, .login-card .btn, .login-card [type="submit"] {
+  border: 0 !important;
+  border-radius: 999px !important;
+  color: #fff !important;
+  background: linear-gradient(110deg, #3297ee, #5577ed) !important;
+  box-shadow: 0 9px 22px rgba(63,135,225,.25) !important;
+  transition: transform .22s ease, box-shadow .22s ease, filter .22s ease;
+}
+.login-card button:hover, .login-card .btn:hover, .login-card [type="submit"]:hover {
+  transform: translateY(-3px) scale(1.015);
+  box-shadow: 0 13px 27px rgba(63,135,225,.32) !important;
+  filter: brightness(1.04);
+}
+@keyframes loginFloat { from { transform: translate3d(0,0,0) scale(1); } to { transform: translate3d(28px,24px,0) scale(1.12); } }
+@keyframes loginCardPop { from { opacity: 0; transform: translateY(22px) scale(.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@media (max-width: 600px) {
+  .login-card { border-radius: 23px !important; margin-inline: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .login-page::before, .login-page::after, .login-card { animation: none !important; }
+  .login-card *, .login-page * { transition-duration: .01ms !important; }
+}
